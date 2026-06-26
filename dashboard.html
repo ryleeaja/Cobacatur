@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Dashboard · Catur Elite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif}
+        body{min-height:100vh;background:#0a111f;display:flex;justify-content:center;align-items:center;padding:16px}
+        .dashboard-container{max-width:1100px;width:100%;background:#141e30;border-radius:2.5rem;padding:1.8rem;border:1px solid #2a3f5a;box-shadow:0 30px 60px rgba(0,0,0,0.8)}
+
+        .header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:2px solid #1f3148}
+        .header-left{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+        .header-left h1{color:#e8f0ff;font-size:1.5rem}
+        .header-left h1 i{color:#f5c542}
+
+        .user-badge{display:flex;align-items:center;gap:0.6rem;background:#0f1a2b;padding:0.3rem 1rem 0.3rem 0.8rem;border-radius:50px;border:1px solid #2a405a;flex-wrap:wrap}
+        .user-badge .user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2f5b8a,#1a3d66);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#e8f0ff;border:2px solid #4a8ad4;flex-shrink:0}
+        .user-badge .user-info{display:flex;flex-direction:column;gap:1px}
+        .user-badge .user-name{color:#e8f0ff;font-weight:700;font-size:0.9rem;display:flex;align-items:center;gap:4px}
+        .user-badge .user-name .verified{color:#7aa9ff;font-size:0.6rem}
+        .user-badge .user-details{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+        .user-badge .user-id{color:#5a7394;font-size:0.55rem;background:#0a111f;padding:0.05rem 0.5rem;border-radius:30px;border:1px solid #2a405a;cursor:pointer;transition:0.2s}
+        .user-badge .user-id:hover{border-color:#7aa9ff;color:#b6cef0}
+        .user-badge .user-id i{margin-right:3px}
+        .user-badge .user-elo{color:#f5d742;font-weight:700;font-size:0.75rem;background:rgba(245,215,66,0.1);padding:0.05rem 0.5rem;border-radius:30px;border:1px solid rgba(245,215,66,0.2)}
+        .user-badge .user-rank{color:#7ae0a0;font-size:0.55rem;background:rgba(122,224,160,0.1);padding:0.05rem 0.5rem;border-radius:30px;border:1px solid rgba(122,224,160,0.2)}
+        .user-badge .user-status{font-size:0.45rem;padding:0.05rem 0.6rem;border-radius:30px;text-transform:uppercase;font-weight:700}
+        .user-badge .user-status.online{background:#51cf66;color:#0a111f}
+        .user-badge .user-status.offline{background:#5a7394;color:#e8f0ff}
+        .btn-logout{background:#6d4c41;border:none;color:#fff;padding:0.35rem 1.2rem;border-radius:40px;cursor:pointer;font-weight:600;border:1px solid #8d6b5e;transition:0.2s}
+        .btn-logout:hover{background:#8f6657}
+
+        .slider-container{position:relative;width:100%;height:120px;border-radius:1.5rem;overflow:hidden;margin-bottom:1.2rem;box-shadow:0 8px 25px rgba(0,0,0,0.5)}
+        .slider-track{display:flex;width:500%;height:100%;transition:transform 0.7s}
+        .slider-slide{width:20%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;text-shadow:0 4px 15px rgba(0,0,0,0.5);flex-direction:column;gap:2px;padding:12px}
+        .slider-slide i{font-size:1.8rem;margin-bottom:2px}
+        .slider-slide small{font-size:0.65rem;opacity:0.8;font-weight:400}
+        .slide-1{background:linear-gradient(135deg,#1a2a4a,#2d4a7a)}
+        .slide-2{background:linear-gradient(135deg,#1a3a2a,#2d7a4a)}
+        .slide-3{background:linear-gradient(135deg,#3a1a2a,#7a2d4a)}
+        .slide-4{background:linear-gradient(135deg,#2a1a3a,#4a2d7a)}
+        .slide-5{background:linear-gradient(135deg,#1a2a2a,#2d4a4a)}
+        .slider-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10}
+        .slider-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);cursor:pointer;transition:0.3s;border:2px solid transparent}
+        .slider-dot.active{background:#f5c542;border-color:#f5c542;transform:scale(1.2)}
+
+        .tab-nav{display:flex;gap:0.3rem;margin-bottom:1rem;border-bottom:2px solid #1f3148;padding-bottom:0.5rem;flex-wrap:wrap}
+        .tab-btn{background:transparent;border:none;padding:0.35rem 1rem;border-radius:40px;font-weight:600;font-size:0.75rem;color:#8aa3c9;cursor:pointer;transition:0.2s;border:1px solid transparent}
+        .tab-btn i{margin-right:4px}
+        .tab-btn.active{background:#1a3050;color:#e8f0ff;border-color:#4a8ad4}
+        .tab-btn:hover{background:#1a2840;color:#b6cef0}
+        .tab-btn .badge{background:#ff6b6b;color:#fff;font-size:0.5rem;padding:0.05rem 0.4rem;border-radius:30px;margin-left:4px}
+
+        .tab-content{display:none;animation:fadeTab .3s}
+        .tab-content.active{display:block}
+        @keyframes fadeTab{0%{opacity:.4}100%{opacity:1}}
+
+        .game-modes-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+        @media(max-width:700px){.game-modes-wrapper{grid-template-columns:1fr}}
+
+        .mode-card{background:#0f1a2b;padding:1.2rem;border-radius:1.5rem;border:1px solid #2a405a;transition:0.2s;color:#e8f0ff;position:relative;cursor:pointer}
+        .mode-card:hover{transform:translateY(-3px);border-color:#5a83b5;box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+        .mode-card .mode-header{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem}
+        .mode-card .mode-header .icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+        .mode-card .mode-header .icon.online{background:linear-gradient(135deg,#1a3d66,#2f5b8a);color:#6b9fff}
+        .mode-card .mode-header .icon.offline{background:linear-gradient(135deg,#1a3d2a,#2d7a4a);color:#51cf66}
+        .mode-card .mode-header .icon.global{background:linear-gradient(135deg,#2a1a3a,#4a2d7a);color:#c97ae0}
+        .mode-card .mode-header .title-group .title{font-weight:700;font-size:1rem}
+        .mode-card .mode-header .title-group .subtitle{color:#8aa3c9;font-size:0.7rem}
+        .mode-card .mode-body{color:#8aa3c9;font-size:0.8rem;line-height:1.4;margin-bottom:0.8rem}
+        .mode-card .mode-body .feature-list{list-style:none;padding:0;margin:0.3rem 0}
+        .mode-card .mode-body .feature-list li{padding:0.1rem 0;display:flex;align-items:center;gap:5px;font-size:0.75rem}
+        .mode-card .mode-body .feature-list li i{color:#7ae0a0;font-size:0.6rem}
+        .mode-card .badge-status{position:absolute;top:10px;right:10px;font-size:0.5rem;font-weight:700;padding:0.1rem 0.5rem;border-radius:30px;text-transform:uppercase}
+        .mode-card .badge-status.online{background:#51cf66;color:#0a111f}
+        .mode-card .badge-status.offline{background:#5a7394;color:#fff}
+        .mode-card .badge-status.global{background:#c97ae0;color:#fff}
+
+        .btn-mode{background:#2f5b8a;border:none;color:#fff;font-weight:600;padding:0.35rem 1.2rem;border-radius:40px;cursor:pointer;border:1px solid #5a83b5;transition:0.2s;font-size:0.75rem}
+        .btn-mode:hover{background:#4273ae}
+        .btn-mode.green{background:#3d7a4a;border-color:#5da06b}
+        .btn-mode.green:hover{background:#4f9760}
+        .btn-mode.purple{background:#4a2d7a;border-color:#6a4d9a}
+        .btn-mode.purple:hover{background:#5a3d8a}
+
+        .reward-info{background:#0f1a2b;border-radius:1rem;padding:0.5rem 1rem;border:1px solid #2a405a;margin-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.5rem 1.2rem;justify-content:center;align-items:center}
+        .reward-info .label{color:#8aa3c9;font-size:0.75rem}
+        .reward-info .item{font-size:0.75rem;font-weight:600}
+        .reward-info .item.green{color:#7ae0a0}
+        .reward-info .item.gold{color:#f5c542}
+        .reward-info .item.red{color:#ff6b6b}
+        .reward-info .item .win{color:#7ae0a0}
+        .reward-info .item .lose{color:#ff6b6b}
+
+        .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);justify-content:center;align-items:center;z-index:1000;padding:16px}
+        .modal-overlay.show{display:flex}
+        .modal-box{background:#141e30;padding:1.5rem;border-radius:1.8rem;border:1px solid #2a405a;max-width:440px;width:100%;color:#e8f0ff;box-shadow:0 30px 60px rgba(0,0,0,0.8);max-height:90vh;overflow-y:auto;position:relative}
+        .modal-box .modal-close{position:absolute;top:10px;right:14px;background:none;border:none;color:#5a7394;font-size:1.3rem;cursor:pointer;transition:0.2s}
+        .modal-box .modal-close:hover{color:#e8f0ff}
+        .modal-box .modal-header{display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;padding-right:30px}
+        .modal-box .modal-header .modal-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .modal-box .modal-header .modal-icon.online{background:linear-gradient(135deg,#1a3d66,#2f5b8a);color:#6b9fff}
+        .modal-box .modal-header .modal-icon.offline{background:linear-gradient(135deg,#1a3d2a,#2d7a4a);color:#51cf66}
+        .modal-box .modal-header .modal-icon.global{background:linear-gradient(135deg,#2a1a3a,#4a2d7a);color:#c97ae0}
+        .modal-box .modal-header .modal-title{font-size:1.1rem;font-weight:700}
+        .modal-box .modal-header .modal-sub{color:#8aa3c9;font-size:0.75rem}
+
+        .modal-box .settings-group{margin-bottom:0.8rem}
+        .modal-box .settings-group label{display:block;color:#b6cef0;font-size:0.75rem;font-weight:500;margin-bottom:3px}
+        .modal-box .settings-group .settings-row{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center}
+        .modal-box .settings-group .setting-item{display:flex;align-items:center;gap:6px;background:#0b1422;padding:0.2rem 0.6rem 0.2rem 0.5rem;border-radius:50px;border:1px solid #2a405a;flex:1;min-width:100px}
+        .modal-box .settings-group .setting-item label{color:#b6cef0;font-size:0.65rem;font-weight:500;white-space:nowrap;margin-bottom:0}
+        .modal-box .settings-group .setting-item select,.modal-box .settings-group .setting-item input[type="number"]{background:#0a111f;border:1px solid #2a405a;padding:0.15rem 0.4rem;border-radius:30px;color:#fff;font-weight:500;outline:none;font-size:0.7rem;flex:1;min-width:40px}
+        .modal-box .settings-group .setting-item select:focus,.modal-box .settings-group .setting-item input[type="number"]:focus{border-color:#7aa9ff}
+        .modal-box .settings-group .setting-item input[type="checkbox"]{width:14px;height:14px;accent-color:#4f8cd4;cursor:pointer;flex-shrink:0}
+
+        .btn-modal-action{width:100%;padding:0.6rem;border-radius:40px;border:none;background:#2f5b8a;color:#fff;font-weight:700;font-size:0.9rem;cursor:pointer;border:1px solid #5a83b5;transition:0.2s}
+        .btn-modal-action:hover{background:#4273ae}
+        .btn-modal-action.green{background:#3d7a4a;border-color:#5da06b}
+        .btn-modal-action.green:hover{background:#4f9760}
+        .btn-modal-action.purple{background:#4a2d7a;border-color:#6a4d9a}
+        .btn-modal-action.purple:hover{background:#5a3d8a}
+        .btn-modal-action.gray{background:#5a7394;border-color:#5a7394}
+        .btn-modal-action.gray:hover{background:#6a8aaa}
+
+        .online-friends-list{max-height:160px;overflow-y:auto;margin-top:0.3rem}
+        .online-friends-list::-webkit-scrollbar{width:3px}
+        .online-friends-list::-webkit-scrollbar-track{background:#0a111f;border-radius:10px}
+        .online-friends-list::-webkit-scrollbar-thumb{background:#2a405a;border-radius:10px}
+        .online-friend-item{display:flex;justify-content:space-between;align-items:center;padding:0.3rem 0.4rem;border-bottom:1px solid #1a2840}
+        .online-friend-item:last-child{border-bottom:none}
+        .online-friend-item .info{display:flex;align-items:center;gap:0.5rem}
+        .online-friend-item .info .avatar{width:24px;height:24px;border-radius:50%;background:#1a2840;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.6rem;color:#b6cef0;border:1px solid #2a405a}
+        .online-friend-item .info .name{color:#e8f0ff;font-size:0.75rem}
+        .online-friend-item .info .status{font-size:0.5rem;color:#51cf66}
+        .online-friend-item .btn-challenge{background:#2f5b8a;border:none;color:#fff;padding:0.1rem 0.6rem;border-radius:30px;cursor:pointer;font-size:0.6rem;font-weight:600;border:1px solid #5a83b5;transition:0.2s}
+        .online-friend-item .btn-challenge:hover{background:#4273ae}
+
+        .btn-sm-action{background:#2f5b8a;border:none;color:#fff;padding:0.1rem 0.6rem;border-radius:30px;cursor:pointer;font-size:0.6rem;font-weight:600;border:1px solid #5a83b5;transition:0.2s}
+        .btn-sm-action:hover{background:#4273ae}
+
+        .empty-state{text-align:center;color:#5a7394;padding:1rem}
+        .empty-state i{font-size:2rem;margin-bottom:0.3rem;opacity:0.5}
+        .empty-state p{font-size:0.8rem}
+
+        .menu-title{color:#b6cef0;font-size:0.95rem;font-weight:600;margin-bottom:0.6rem}
+        .menu-title i{color:#f5c542;margin-right:6px}
+        .footer{margin-top:1rem;color:#5a7394;font-size:0.65rem;text-align:center}
+
+        .toast{position:fixed;bottom:16px;right:16px;padding:0.6rem 1.2rem;border-radius:1rem;color:#fff;font-weight:600;z-index:9999;max-width:320px;font-size:0.85rem}
+        .toast.success{background:#3d7a4a}
+        .toast.error{background:#7a4a4a}
+        .toast.info{background:#2f5b8a}
+
+        .challenge-list{display:flex;flex-direction:column;gap:0.4rem}
+        .challenge-item{display:flex;justify-content:space-between;align-items:center;background:#0f1a2b;padding:0.4rem 0.8rem;border-radius:1rem;border:1px solid #2a405a;transition:0.2s}
+        .challenge-item:hover{border-color:#4a6a8a}
+        .challenge-item .info{display:flex;align-items:center;gap:0.6rem}
+        .challenge-item .info .avatar{width:32px;height:32px;border-radius:50%;background:#1a2840;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:#b6cef0;border:2px solid #2a405a}
+        .challenge-item .info .details .name{color:#e8f0ff;font-weight:600;font-size:0.85rem}
+        .challenge-item .info .details .challenge-time{color:#5a7394;font-size:0.6rem}
+        .challenge-item .actions{display:flex;gap:0.4rem}
+        .btn-sm{padding:0.15rem 0.6rem;border-radius:30px;border:none;cursor:pointer;font-size:0.65rem;font-weight:600;transition:0.2s}
+        .btn-sm.accept{background:#51cf66;color:#0a111f}
+        .btn-sm.accept:hover{background:#7ae0a0}
+        .btn-sm.reject{background:#ff6b6b;color:#fff}
+        .btn-sm.reject:hover{background:#ff8a8a}
+        .btn-sm.pending{background:#8a7a3a;color:#fff;cursor:default}
+
+        .friend-search{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;background:#0f1a2b;padding:0.4rem 0.8rem;border-radius:1rem;border:1px solid #2a405a}
+        .friend-search input{flex:1;min-width:120px;background:#0a111f;border:1px solid #2a405a;border-radius:30px;padding:0.3rem 0.8rem;color:#fff;outline:none;font-size:0.8rem}
+        .friend-search input:focus{border-color:#7aa9ff}
+        .friend-search .btn-search{background:#2f5b8a;border:none;color:#fff;padding:0.3rem 1rem;border-radius:30px;cursor:pointer;font-weight:600;border:1px solid #5a83b5;transition:0.2s;font-size:0.75rem}
+        .friend-search .btn-search:hover{background:#4273ae}
+
+        .search-result{background:#0f1a2b;padding:0.6rem 0.8rem;border-radius:1rem;border:1px solid #2a405a;display:none}
+        .search-result.show{display:block}
+        .result-item{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem}
+        .result-item .info{display:flex;align-items:center;gap:0.6rem}
+        .result-item .info .avatar{width:36px;height:36px;border-radius:50%;background:#1a2840;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#b6cef0;border:2px solid #2a405a}
+        .result-item .info .details .name{color:#e8f0ff;font-weight:600;font-size:0.9rem}
+        .result-item .info .details .friend-id{color:#5a7394;font-size:0.65rem}
+        .result-item .info .details .friend-status{font-size:0.6rem;font-weight:600}
+        .result-item .info .details .friend-status.online{color:#51cf66}
+        .result-item .info .details .friend-status.offline{color:#5a7394}
+        .result-item .info .details .friend-elo{color:#f5c542;font-size:0.7rem;font-weight:600}
+
+        .btn-add{background:#2f5b8a;border:none;color:#fff;padding:0.2rem 1rem;border-radius:30px;cursor:pointer;font-weight:600;border:1px solid #5a83b5;transition:0.2s;font-size:0.7rem}
+        .btn-add:hover{background:#4273ae}
+        .btn-add.added{background:#5a7394;border-color:#5a7394;cursor:default}
+        .btn-add.added:hover{background:#5a7394}
+
+        .friend-item{display:flex;justify-content:space-between;align-items:center;background:#0f1a2b;padding:0.4rem 0.8rem;border-radius:1rem;border:1px solid #2a405a;transition:0.2s}
+        .friend-item:hover{border-color:#4a6a8a}
+        .friend-item .info{display:flex;align-items:center;gap:0.6rem}
+        .friend-item .info .avatar{width:32px;height:32px;border-radius:50%;background:#1a2840;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:#b6cef0;border:2px solid #2a405a}
+        .friend-item .info .details .name{color:#e8f0ff;font-weight:600;font-size:0.85rem}
+        .friend-item .info .details .friend-id{color:#5a7394;font-size:0.6rem}
+        .friend-item .info .details .friend-status{font-size:0.55rem;font-weight:600}
+        .friend-item .info .details .friend-status.online{color:#51cf66}
+        .friend-item .info .details .friend-status.offline{color:#5a7394}
+        .friend-item .actions{display:flex;gap:0.4rem}
+        .btn-sm.remove{background:#5a7394;color:#fff}
+        .btn-sm.remove:hover{background:#6a8aaa}
+        .friend-requests-list{margin-top:0.4rem}
+
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0.6rem;margin-bottom:1rem}
+        .stat-card{background:#0f1a2b;padding:0.5rem 0.6rem;border-radius:1.2rem;border:1px solid #2a405a;text-align:center}
+        .stat-card .label{color:#8aa3c9;font-size:0.55rem;text-transform:uppercase;letter-spacing:0.5px}
+        .stat-card .value{color:#e8f0ff;font-size:1.2rem;font-weight:700;margin-top:2px}
+        .stat-card .value.gold{color:#f5c542}
+        .stat-card .value.green{color:#7ae0a0}
+        .stat-card .value.blue{color:#6b9fff}
+        .stat-card .value.purple{color:#c97ae0}
+
+        .stats-advanced{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.6rem;margin-bottom:1rem}
+        .stat-advanced{background:#0f1a2b;padding:0.6rem 0.8rem;border-radius:1.2rem;border:1px solid #2a405a;text-align:center}
+        .stat-advanced .label{color:#8aa3c9;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.5px;display:flex;align-items:center;justify-content:center;gap:4px}
+        .stat-advanced .value{font-size:1.3rem;font-weight:700;margin-top:2px}
+        .stat-advanced .value.gold{color:#f5c542}
+        .stat-advanced .value.green{color:#7ae0a0}
+        .stat-advanced .value.blue{color:#6b9fff}
+        .stat-advanced .value.purple{color:#c97ae0}
+        .stat-advanced .sub{font-size:0.65rem;color:#5a7394;margin-top:2px}
+        .progress-bar{width:100%;height:4px;background:#0a111f;border-radius:10px;margin-top:3px;overflow:hidden}
+        .progress-bar .fill{height:100%;border-radius:10px;transition:width .8s;background:linear-gradient(90deg,#7ae0a0,#f5c542)}
+
+        .leaderboard-section{background:#0f1a2b;border-radius:1.5rem;padding:0.8rem 1rem;border:1px solid #2a405a}
+        .leaderboard-section h3{color:#b6cef0;font-size:0.8rem;margin-bottom:0.5rem}
+        .leaderboard-section h3 i{color:#f5c542}
+        .lb-item{display:flex;align-items:center;padding:0.3rem 0.2rem;border-bottom:1px solid #1a2840;color:#c6d8f0;font-size:0.75rem;gap:0.3rem}
+        .lb-item:last-child{border-bottom:none}
+        .lb-item .lb-rank{color:#f5c542;font-weight:600;min-width:28px;font-size:0.8rem}
+        .lb-item .lb-avatar{width:24px;height:24px;border-radius:50%;background:#1a2840;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.65rem;color:#b6cef0;border:1px solid #2a405a;flex-shrink:0}
+        .lb-item .lb-name{flex:1;padding:0 0.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:0.2s}
+        .lb-item .lb-name:hover{color:#f5c542}
+        .lb-item .lb-name .highlight{color:#f5c542;font-weight:700}
+        .lb-item .lb-elo{color:#7ae0a0;font-weight:600;min-width:35px;text-align:right;font-size:0.75rem}
+        .lb-item .lb-rank-badge{font-size:0.5rem;padding:0.05rem 0.3rem;border-radius:30px;font-weight:600;white-space:nowrap;flex-shrink:0}
+        .lb-item .lb-rank-badge.grandmaster{background:#f5c542;color:#0a111f}
+        .lb-item .lb-rank-badge.master{background:#6b9fff;color:#fff}
+        .lb-item .lb-rank-badge.ahli{background:#7ae0a0;color:#0a111f}
+        .lb-item .lb-rank-badge.menengah{background:#c97ae0;color:#fff}
+        .lb-item .lb-rank-badge.pemula{background:#5a7394;color:#fff}
+        .lb-item .lb-view-profile{color:#6b9fff;font-size:0.6rem;cursor:pointer;transition:0.2s;padding:0.1rem 0.3rem;border-radius:10px}
+        .lb-item .lb-view-profile:hover{background:#1a3050;color:#b6cef0}
+
+        .history-game-list{display:flex;flex-direction:column;gap:0.4rem;margin-top:0.4rem}
+        .history-game-item{background:#0f1a2b;padding:0.5rem 0.8rem;border-radius:1rem;border:1px solid #2a405a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;transition:0.2s}
+        .history-game-item:hover{border-color:#4a6a8a}
+        .history-game-item .game-info{display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap}
+        .history-game-item .game-info .game-result{font-weight:700;font-size:0.8rem;min-width:65px}
+        .history-game-item .game-info .game-result.win{color:#7ae0a0}
+        .history-game-item .game-info .game-result.lose{color:#ff6b6b}
+        .history-game-item .game-info .game-result.draw{color:#f5c542}
+        .history-game-item .game-info .game-opponent{color:#b6cef0;font-size:0.8rem}
+        .history-game-item .game-info .game-opponent i{color:#6b9fff}
+        .history-game-item .game-info .game-elo-change{font-weight:600;font-size:0.8rem}
+        .history-game-item .game-info .game-elo-change.positive{color:#7ae0a0}
+        .history-game-item .game-info .game-elo-change.negative{color:#ff6b6b}
+        .history-game-item .game-info .game-date{color:#5a7394;font-size:0.65rem}
+        .history-game-item .game-detail-btn{background:#2f5b8a;border:none;color:#fff;padding:0.15rem 0.8rem;border-radius:30px;cursor:pointer;font-size:0.65rem;font-weight:600;border:1px solid #5a83b5;transition:0.2s}
+        .history-game-item .game-detail-btn:hover{background:#4273ae}
+
+        .loading-text{color:#b6cef0;text-align:center;padding:0.5rem;font-size:0.8rem}
+
+        .modal-box .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin:0.8rem 0}
+        .modal-box .detail-item{background:#0a111f;padding:0.4rem;border-radius:0.6rem;border:1px solid #2a405a}
+        .modal-box .detail-item .label{font-size:0.55rem;color:#8aa3c9;text-transform:uppercase}
+        .modal-box .detail-item .value{font-size:1rem;font-weight:700}
+        .modal-box .detail-item .value.gold{color:#f5c542}
+        .modal-box .detail-item .value.green{color:#7ae0a0}
+        .modal-box .detail-item .value.red{color:#ff6b6b}
+        .modal-box .detail-item .value.blue{color:#6b9fff}
+        .modal-box .move-list{background:#0a111f;border-radius:0.6rem;padding:0.4rem;max-height:120px;overflow-y:auto;text-align:left;font-size:0.7rem;color:#b6cef0;border:1px solid #2a405a;margin:0.4rem 0}
+        .modal-box .move-list .move-num{color:#8aa3c9;margin-right:3px}
+        .modal-box .move-list .move-white{color:#e8f0ff}
+        .modal-box .move-list .move-black{color:#b6cef0}
+
+        /* ===== CHAT STYLES ===== */
+        .chat-tabs{display:flex;gap:0.5rem;margin-bottom:0.8rem;border-bottom:1px solid #1f3148;padding-bottom:0.5rem}
+        .chat-tab-btn{background:transparent;border:none;padding:0.3rem 1rem;border-radius:40px;font-weight:600;font-size:0.75rem;color:#8aa3c9;cursor:pointer;transition:0.2s;border:1px solid transparent}
+        .chat-tab-btn.active{background:#1a3050;color:#e8f0ff;border-color:#4a8ad4}
+        .chat-tab-btn:hover{background:#1a2840;color:#b6cef0}
+        .chat-tab-btn .badge{background:#ff6b6b;color:#fff;font-size:0.5rem;padding:0.05rem 0.4rem;border-radius:30px;margin-left:4px}
+
+        .chat-container{background:#0f1a2b;border-radius:1.5rem;border:1px solid #2a405a;overflow:hidden;display:flex;flex-direction:column;height:450px}
+        .chat-header{background:#0a111f;padding:0.6rem 1rem;border-bottom:1px solid #2a405a;display:flex;justify-content:space-between;align-items:center}
+        .chat-header .chat-title{color:#e8f0ff;font-weight:600;font-size:0.9rem}
+        .chat-header .chat-title i{color:#f5c542;margin-right:6px}
+        .chat-header .chat-online{color:#51cf66;font-size:0.7rem}
+        .chat-messages{flex:1;overflow-y:auto;padding:0.6rem 1rem;display:flex;flex-direction:column;gap:4px;min-height:200px;max-height:300px}
+        .chat-messages::-webkit-scrollbar{width:4px}
+        .chat-messages::-webkit-scrollbar-track{background:#0a111f}
+        .chat-messages::-webkit-scrollbar-thumb{background:#2a405a;border-radius:10px}
+        .chat-message{display:flex;flex-direction:column;padding:4px 10px;border-radius:8px;background:#0a111f;border:1px solid #1a2840;animation:fadeIn .2s}
+        .chat-message.own{background:#1a3050;border-color:#2a4a6a}
+        .chat-message .msg-header{display:flex;justify-content:space-between;align-items:center;font-size:0.7rem}
+        .chat-message .msg-header .msg-username{color:#6b9fff;font-weight:600;cursor:pointer;transition:0.2s}
+        .chat-message .msg-header .msg-username:hover{color:#b6cef0}
+        .chat-message .msg-header .msg-username .rank-badge{font-size:0.45rem;padding:0.02rem 0.3rem;border-radius:30px;font-weight:600;margin-left:4px}
+        .chat-message .msg-header .msg-username .rank-badge.grandmaster{background:#f5c542;color:#0a111f}
+        .chat-message .msg-header .msg-username .rank-badge.master{background:#6b9fff;color:#fff}
+        .chat-message .msg-header .msg-username .rank-badge.ahli{background:#7ae0a0;color:#0a111f}
+        .chat-message .msg-header .msg-username .rank-badge.menengah{background:#c97ae0;color:#fff}
+        .chat-message .msg-header .msg-username .rank-badge.pemula{background:#5a7394;color:#fff}
+        .chat-message .msg-header .msg-time{color:#5a7394;font-size:0.55rem}
+        .chat-message .msg-body{color:#e8f0ff;font-size:0.8rem;margin-top:2px;word-wrap:break-word}
+        .chat-message .msg-actions{display:flex;gap:4px;margin-top:4px}
+
+        .chat-input{display:flex;gap:0.5rem;padding:0.6rem 1rem;background:#0a111f;border-top:1px solid #2a405a}
+        .chat-input input{flex:1;background:#0a111f;border:1px solid #2a405a;border-radius:30px;padding:0.4rem 1rem;color:#fff;outline:none;font-size:0.8rem}
+        .chat-input input:focus{border-color:#7aa9ff}
+        .chat-input input::placeholder{color:#5a7394}
+        .chat-input .btn-send{background:#2f5b8a;border:none;color:#fff;padding:0.4rem 1.2rem;border-radius:30px;cursor:pointer;font-weight:600;border:1px solid #5a83b5;transition:0.2s;font-size:0.75rem}
+        .chat-input .btn-send:hover{background:#4273ae}
+        .chat-input .btn-send:disabled{opacity:0.5;cursor:not-allowed}
+
+        @keyframes fadeIn{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:translateY(0)}}
+
+        /* ===== GLOBAL CHALLENGE ===== */
+        .global-challenge-btn{background:#4a2d7a;border:none;color:#fff;font-weight:600;padding:0.35rem 1.2rem;border-radius:40px;cursor:pointer;border:1px solid #6a4d9a;transition:0.2s;font-size:0.75rem}
+        .global-challenge-btn:hover{background:#5a3d8a}
+        
+        .global-online-list{max-height:200px;overflow-y:auto;margin-top:0.3rem}
+        .global-online-list::-webkit-scrollbar{width:3px}
+        .global-online-list::-webkit-scrollbar-track{background:#0a111f;border-radius:10px}
+        .global-online-list::-webkit-scrollbar-thumb{background:#2a405a;border-radius:10px}
+
+        /* ===== FRIEND CHAT CONVERSATION HEADER ===== */
+        .friend-conversation-header{
+            background: #0a111f;
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin: 4px 0 6px 0;
+            border-left: 3px solid #5a7394;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .friend-conversation-header:hover{
+            background: #141e30;
+        }
+        .friend-conversation-header .friend-avatar{
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #1a2840;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: #b6cef0;
+            border: 2px solid #2a405a;
+            flex-shrink: 0;
+        }
+        .friend-conversation-header .friend-name{
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #e8f0ff;
+        }
+        .friend-conversation-header .friend-status-text{
+            font-size: 0.6rem;
+            color: #5a7394;
+        }
+        .friend-conversation-header .friend-status-text.online{
+            color: #51cf66;
+        }
+        .friend-conversation-header .friend-elo-badge{
+            font-size: 0.55rem;
+            color: #f5c542;
+            background: rgba(245,197,66,0.1);
+            padding: 0.05rem 0.5rem;
+            border-radius: 30px;
+            border: 1px solid rgba(245,197,66,0.2);
+            margin-left: auto;
+        }
+        .friend-conversation-header .unread-badge{
+            background: #ff6b6b;
+            color: #fff;
+            font-size: 0.5rem;
+            padding: 0.05rem 0.4rem;
+            border-radius: 30px;
+            margin-left: 4px;
+        }
+        .chat-message .msg-header .msg-username .is-own{
+            color: #7ae0a0;
+        }
+
+        @media(max-width:600px){
+            .dashboard-container{padding:1rem}
+            .header-left h1{font-size:1rem}
+            .user-badge{padding:0.2rem 0.6rem;gap:0.4rem}
+            .user-badge .user-avatar{width:26px;height:26px;font-size:0.65rem}
+            .user-badge .user-name{font-size:0.75rem}
+            .user-badge .user-details{gap:2px}
+            .user-badge .user-elo{font-size:0.65rem}
+            .slider-container{height:90px}
+            .slider-slide{font-size:0.8rem}
+            .slider-slide i{font-size:1.2rem}
+            .stats-advanced{grid-template-columns:1fr 1fr}
+            .tab-btn{padding:0.25rem 0.6rem;font-size:0.65rem}
+            .game-modes-wrapper{grid-template-columns:1fr}
+            .mode-card{padding:0.8rem}
+            .modal-box{padding:1rem;margin:10px}
+            .modal-box .settings-group .settings-row{flex-direction:column}
+            .modal-box .settings-group .setting-item{width:100%}
+            .friend-search{flex-direction:column}
+            .friend-item{flex-wrap:wrap;gap:0.4rem}
+            .friend-item .actions{width:100%;justify-content:flex-end}
+            .result-item{flex-direction:column;align-items:stretch;text-align:center}
+            .result-item .info{justify-content:center}
+            .lb-item{font-size:0.65rem}
+            .challenge-item{flex-wrap:wrap;gap:0.4rem}
+            .challenge-item .actions{width:100%;justify-content:flex-end}
+            .history-game-item{flex-direction:column;align-items:stretch;text-align:center}
+            .history-game-item .game-info{justify-content:center}
+            .chat-tabs{flex-wrap:wrap}
+            .chat-container{height:400px}
+            .chat-messages{max-height:220px}
+            .friend-conversation-header{flex-wrap:wrap;gap:4px}
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <h1><i class="fas fa-chess-queen"></i> Dashboard</h1>
+            <div class="user-badge">
+                <div class="user-avatar" id="userAvatar">P</div>
+                <div class="user-info">
+                    <div class="user-name"><span id="userName">Pemain</span><span class="verified"><i class="fas fa-check-circle"></i></span></div>
+                    <div class="user-details">
+                        <span class="user-id" id="userIdDisplay"><i class="fas fa-copy"></i> <span id="userIdText">00000000</span></span>
+                        <span class="user-elo" id="userElo">100</span>
+                        <span class="user-rank" id="userRank">Pemula</span>
+                        <span class="user-status online" id="userStatus">Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+    </div>
+
+    <!-- SLIDER -->
+    <div class="slider-container">
+        <div class="slider-track" id="sliderTrack">
+            <div class="slider-slide slide-1"><i class="fas fa-chess-queen"></i><span>♚ Catur Elite</span><small>Tingkatkan ELO!</small></div>
+            <div class="slider-slide slide-2"><i class="fas fa-robot"></i><span>🤖 Lawan Bot</span><small>+10/-5 · +25/-10 · +45/-20</small></div>
+            <div class="slider-slide slide-3"><i class="fas fa-globe"></i><span>🌐 Bermain Online</span><small>Tantang teman online</small></div>
+            <div class="slider-slide slide-4"><i class="fas fa-chart-line"></i><span>📊 Statistik</span><small>Akurasi, Kecepatan, Win Rate</small></div>
+            <div class="slider-slide slide-5"><i class="fas fa-clock"></i><span>⏱️ Timer Mode</span><small>Main dengan timer</small></div>
+        </div>
+        <div class="slider-dots" id="sliderDots">
+            <span class="slider-dot active" data-index="0"></span>
+            <span class="slider-dot" data-index="1"></span>
+            <span class="slider-dot" data-index="2"></span>
+            <span class="slider-dot" data-index="3"></span>
+            <span class="slider-dot" data-index="4"></span>
+        </div>
+    </div>
+
+    <!-- TAB NAV -->
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="play"><i class="fas fa-gamepad"></i> Bermain</button>
+        <button class="tab-btn" data-tab="chat"><i class="fas fa-comment-dots"></i> Chat <span class="badge" id="chatBadge" style="display:none;">0</span></button>
+        <button class="tab-btn" data-tab="challenges"><i class="fas fa-bolt"></i> Tantangan <span class="badge" id="challengeBadge" style="display:none;">0</span></button>
+        <button class="tab-btn" data-tab="friends"><i class="fas fa-user-friends"></i> Teman <span class="badge" id="friendRequestBadge" style="display:none;">0</span></button>
+        <button class="tab-btn" data-tab="stats"><i class="fas fa-chart-bar"></i> Statistik</button>
+        <button class="tab-btn" data-tab="leaderboard"><i class="fas fa-crown"></i> Leaderboard</button>
+        <button class="tab-btn" data-tab="history"><i class="fas fa-history"></i> Riwayat</button>
+    </div>
+
+    <!-- TAB PLAY -->
+    <div class="tab-content active" id="tabPlay">
+        <div class="menu-title"><i class="fas fa-gamepad"></i> Pilih Mode Bermain</div>
+        <div class="game-modes-wrapper">
+            <div class="mode-card" onclick="openModal('onlineModal')">
+                <span class="badge-status online">Online</span>
+                <div class="mode-header">
+                    <div class="icon online"><i class="fas fa-user-friends"></i></div>
+                    <div class="title-group">
+                        <div class="title">Tantang Teman</div>
+                        <div class="subtitle">Tantang teman online</div>
+                    </div>
+                </div>
+                <div class="mode-body">
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> Tantang teman online</li>
+                        <li><i class="fas fa-check-circle"></i> Timer atau tanpa timer</li>
+                        <li><i class="fas fa-check-circle"></i> Sistem ELO</li>
+                    </ul>
+                </div>
+                <div class="mode-footer">
+                    <button class="btn-mode" onclick="event.stopPropagation();openModal('onlineModal')"><i class="fas fa-user-friends"></i> Tantang Teman</button>
+                </div>
+            </div>
+
+            <div class="mode-card" onclick="openModal('globalChallengeModal')">
+                <span class="badge-status global">Global</span>
+                <div class="mode-header">
+                    <div class="icon global"><i class="fas fa-globe"></i></div>
+                    <div class="title-group">
+                        <div class="title">Tantang Global</div>
+                        <div class="subtitle">Invite semua pemain online</div>
+                    </div>
+                </div>
+                <div class="mode-body">
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> Invite semua pemain online</li>
+                        <li><i class="fas fa-check-circle"></i> Pemain yang terima akan masuk room</li>
+                        <li><i class="fas fa-check-circle"></i> Sistem ELO</li>
+                    </ul>
+                </div>
+                <div class="mode-footer">
+                    <button class="btn-mode purple" onclick="event.stopPropagation();openModal('globalChallengeModal')"><i class="fas fa-globe"></i> Invite Global</button>
+                </div>
+            </div>
+
+            <div class="mode-card" onclick="openModal('offlineModal')">
+                <span class="badge-status offline">Offline</span>
+                <div class="mode-header">
+                    <div class="icon offline"><i class="fas fa-robot"></i></div>
+                    <div class="title-group">
+                        <div class="title">Bermain Offline</div>
+                        <div class="subtitle">Lawan bot</div>
+                    </div>
+                </div>
+                <div class="mode-body">
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> 3 Tingkat kesulitan</li>
+                        <li><i class="fas fa-check-circle"></i> Pilih warna</li>
+                        <li><i class="fas fa-check-circle"></i> Sistem ELO</li>
+                    </ul>
+                </div>
+                <div class="mode-footer">
+                    <button class="btn-mode green" onclick="event.stopPropagation();openModal('offlineModal')"><i class="fas fa-robot"></i> Main Offline</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="reward-info">
+            <span class="label"><i class="fas fa-info-circle"></i> ELO:</span>
+            <span class="item green">🟢 Mudah <span class="win">+10</span>/<span class="lose">-5</span></span>
+            <span class="item gold">🟡 Sedang <span class="win">+25</span>/<span class="lose">-10</span></span>
+            <span class="item red">🔴 Sulit <span class="win">+45</span>/<span class="lose">-20</span></span>
+        </div>
+    </div>
+
+    <!-- TAB CHAT -->
+    <div class="tab-content" id="tabChat">
+        <div class="chat-tabs">
+            <button class="chat-tab-btn active" data-chat="global" onclick="switchChatTab('global')"><i class="fas fa-globe"></i> Global</button>
+            <button class="chat-tab-btn" data-chat="friend" onclick="switchChatTab('friend')"><i class="fas fa-user-friends"></i> Teman <span class="badge" id="friendChatBadge" style="display:none;">0</span></button>
+        </div>
+        
+        <!-- Chat Global -->
+        <div id="chatGlobalContainer" class="chat-container">
+            <div class="chat-header">
+                <div class="chat-title"><i class="fas fa-globe"></i> Chat Global</div>
+                <div class="chat-online"><i class="fas fa-circle"></i> <span id="globalOnlineCount">0</span> online</div>
+            </div>
+            <div class="chat-messages" id="globalChatMessages">
+                <div class="empty-state"><p>Belum ada pesan</p></div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="globalChatInput" placeholder="Ketik pesan..." maxlength="200" />
+                <button class="btn-send" id="globalSendBtn" onclick="sendGlobalMessage()"><i class="fas fa-paper-plane"></i> Kirim</button>
+            </div>
+        </div>
+
+        <!-- Chat Teman - Percakapan per User -->
+        <div id="chatFriendContainer" class="chat-container" style="display:none;">
+            <div class="chat-header">
+                <div class="chat-title"><i class="fas fa-user-friends"></i> Chat Teman</div>
+                <div class="chat-online"><i class="fas fa-circle"></i> <span id="friendChatCount">0</span> online</div>
+            </div>
+            <div class="chat-messages" id="friendChatMessages">
+                <div class="empty-state"><p>Belum ada percakapan dengan teman</p></div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="friendChatInput" placeholder="Ketik pesan ke teman..." maxlength="200" />
+                <button class="btn-send" id="friendSendBtn" onclick="sendFriendMessage()"><i class="fas fa-paper-plane"></i> Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB CHALLENGES -->
+    <div class="tab-content" id="tabChallenges">
+        <div class="menu-title"><i class="fas fa-bolt"></i> Tantangan Masuk</div>
+        <div id="challengeList"><div class="empty-state"><p>Tidak ada tantangan</p></div></div>
+    </div>
+
+    <!-- TAB FRIENDS -->
+    <div class="tab-content" id="tabFriends">
+        <div class="friends-container">
+            <div class="friend-search">
+                <input type="text" id="searchFriendInput" placeholder="Cari ID (8 digit)" maxlength="8" />
+                <button class="btn-search" id="searchFriendBtn"><i class="fas fa-search"></i> Cari</button>
+            </div>
+            <div class="search-result" id="searchResult"><div class="result-item" id="resultContent"></div></div>
+            <div class="friend-requests-list">
+                <div class="menu-title" style="font-size:0.85rem;margin-bottom:0.4rem;"><i class="fas fa-bell"></i> Permintaan Teman</div>
+                <div id="friendRequestsList"><div class="empty-state"><p>Tidak ada permintaan</p></div></div>
+            </div>
+            <div>
+                <div class="menu-title" style="font-size:0.85rem;margin-bottom:0.4rem;"><i class="fas fa-users"></i> Daftar Teman</div>
+                <div id="friendsList"><div class="empty-state"><i class="fas fa-user-friends"></i><p>Belum ada teman</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB STATS -->
+    <div class="tab-content" id="tabStats">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="label">Total Main</div><div class="value" id="totalGames">0</div></div>
+            <div class="stat-card"><div class="label">Menang</div><div class="value green" id="totalWins">0</div></div>
+            <div class="stat-card"><div class="label">ELO</div><div class="value gold" id="eloStat">100</div></div>
+            <div class="stat-card"><div class="label">Peringkat</div><div class="value gold" id="rankStat">Pemula</div></div>
+        </div>
+        <div class="stats-advanced">
+            <div class="stat-advanced"><div class="label">Akurasi</div><div class="value gold" id="accuracyStat">0%</div><div class="sub">Rata-rata akurasi</div></div>
+            <div class="stat-advanced"><div class="label">Kecepatan</div><div class="value blue" id="speedStat">0s</div><div class="sub">Per gerakan</div></div>
+            <div class="stat-advanced"><div class="label">Win Rate</div><div class="value green" id="winRateStat">0%</div><div class="sub">Persentase menang</div><div class="progress-bar"><div class="fill" id="winRateBar" style="width:0%"></div></div></div>
+            <div class="stat-advanced"><div class="label">Streak</div><div class="value purple" id="streakStat">0</div><div class="sub">Kemenangan beruntun</div></div>
+        </div>
+    </div>
+
+    <!-- TAB LEADERBOARD -->
+    <div class="tab-content" id="tabLeaderboard">
+        <div class="leaderboard-section">
+            <h3><i class="fas fa-crown"></i> Peringkat Pemain <span style="font-size:0.6rem;color:#5a7394;font-weight:400;">(Minimal ELO 1000)</span></h3>
+            <div id="leaderboardList"><div class="loading-text"><i class="fas fa-spinner fa-spin"></i> Memuat...</div></div>
+        </div>
+    </div>
+
+    <!-- TAB HISTORY -->
+    <div class="tab-content" id="tabHistory">
+        <div class="menu-title"><i class="fas fa-history"></i> Riwayat Permainan</div>
+        <div id="historyGameList"><div class="empty-state"><i class="fas fa-clock"></i><p>Belum ada riwayat</p></div></div>
+    </div>
+
+    <div class="footer">Data tersimpan di JSONBin.io</div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay" id="onlineModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal('onlineModal')">&times;</button>
+        <div class="modal-header">
+            <div class="modal-icon online"><i class="fas fa-user-friends"></i></div>
+            <div><div class="modal-title">Tantang Teman</div><div class="modal-sub">Tantang teman online</div></div>
+        </div>
+        <div class="settings-group">
+            <label><i class="fas fa-clock"></i> Timer</label>
+            <div class="settings-row">
+                <div class="setting-item">
+                    <label>Timer</label>
+                    <input type="checkbox" id="onlineTimerToggle" checked />
+                    <label style="font-size:0.65rem;">Aktif</label>
+                </div>
+                <div class="setting-item">
+                    <label>Durasi</label>
+                    <input type="number" id="onlineTimerMinutes" value="5" min="1" max="30" />
+                    <label style="font-size:0.65rem;">mnt</label>
+                </div>
+            </div>
+        </div>
+        <div class="settings-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
+                <label style="margin-bottom:0;"><i class="fas fa-circle" style="color:#51cf66;"></i> Teman Online</label>
+                <button class="btn-sm-action" onclick="loadOnlineFriends()"><i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="online-friends-list" id="onlineFriendsList"><div class="empty-state"><p>Memuat...</p></div></div>
+        </div>
+        <button class="btn-modal-action gray" onclick="closeModal('onlineModal')"><i class="fas fa-times"></i> Tutup</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="globalChallengeModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal('globalChallengeModal')">&times;</button>
+        <div class="modal-header">
+            <div class="modal-icon global"><i class="fas fa-globe"></i></div>
+            <div><div class="modal-title">Tantang Global</div><div class="modal-sub">Invite semua pemain online</div></div>
+        </div>
+        <div class="settings-group">
+            <label><i class="fas fa-clock"></i> Timer</label>
+            <div class="settings-row">
+                <div class="setting-item">
+                    <label>Timer</label>
+                    <input type="checkbox" id="globalTimerToggle" checked />
+                    <label style="font-size:0.65rem;">Aktif</label>
+                </div>
+                <div class="setting-item">
+                    <label>Durasi</label>
+                    <input type="number" id="globalTimerMinutes" value="5" min="1" max="30" />
+                    <label style="font-size:0.65rem;">mnt</label>
+                </div>
+            </div>
+        </div>
+        <div class="settings-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
+                <label style="margin-bottom:0;"><i class="fas fa-circle" style="color:#51cf66;"></i> Pemain Online</label>
+                <button class="btn-sm-action" onclick="loadGlobalOnlinePlayers()"><i class="fas fa-sync-alt"></i></button>
+            </div>
+            <div class="global-online-list" id="globalOnlineList"><div class="empty-state"><p>Memuat...</p></div></div>
+        </div>
+        <div style="margin-top:0.8rem;">
+            <button class="btn-modal-action purple" onclick="sendGlobalInvite()"><i class="fas fa-globe"></i> Kirim Invite Global</button>
+        </div>
+        <button class="btn-modal-action gray" onclick="closeModal('globalChallengeModal')" style="margin-top:0.4rem;"><i class="fas fa-times"></i> Tutup</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="offlineModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal('offlineModal')">&times;</button>
+        <div class="modal-header">
+            <div class="modal-icon offline"><i class="fas fa-robot"></i></div>
+            <div><div class="modal-title">Bermain Offline</div><div class="modal-sub">Lawan bot</div></div>
+        </div>
+        <div class="settings-group">
+            <label><i class="fas fa-sliders-h"></i> Pengaturan</label>
+            <div class="settings-row">
+                <div class="setting-item">
+                    <label><i class="fas fa-robot"></i> Kesulitan</label>
+                    <select id="difficultySelect">
+                        <option value="easy">Mudah</option>
+                        <option value="medium" selected>Sedang</option>
+                        <option value="hard">Sulit</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label><i class="fas fa-chess-king"></i> Warna</label>
+                    <select id="playerColorSelect">
+                        <option value="white">Putih</option>
+                        <option value="black">Hitam</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="settings-group">
+            <label><i class="fas fa-clock"></i> Timer</label>
+            <div class="settings-row">
+                <div class="setting-item">
+                    <label>Timer</label>
+                    <input type="checkbox" id="timerToggle" checked />
+                    <label style="font-size:0.65rem;">Aktif</label>
+                </div>
+                <div class="setting-item">
+                    <label>Durasi</label>
+                    <input type="number" id="timerMinutes" value="5" min="1" max="30" />
+                    <label style="font-size:0.65rem;">mnt</label>
+                </div>
+            </div>
+        </div>
+        <button class="btn-modal-action green" id="playOfflineBtn"><i class="fas fa-play"></i> Mulai Offline</button>
+        <button class="btn-modal-action gray" onclick="closeModal('offlineModal')" style="margin-top:0.4rem;"><i class="fas fa-times"></i> Tutup</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="historyDetailModal">
+    <div class="modal-box">
+        <button class="modal-close" id="closeHistoryModal">&times;</button>
+        <div class="modal-header">
+            <div class="modal-icon" style="background:linear-gradient(135deg,#2a1a3a,#4a2d7a);color:#c97ae0;"><i class="fas fa-chess-queen"></i></div>
+            <div><div class="modal-title" id="historyModalTitle">Detail Permainan</div><div class="modal-sub" id="historyModalSub">Detail pertandingan</div></div>
+        </div>
+        <div class="detail-grid" id="historyDetailGrid">
+            <div class="detail-item"><div class="label">Hasil</div><div class="value" id="detailResult">-</div></div>
+            <div class="detail-item"><div class="label">Lawan</div><div class="value" id="detailOpponent">-</div></div>
+            <div class="detail-item"><div class="label">ELO</div><div class="value" id="detailEloChange">-</div></div>
+            <div class="detail-item"><div class="label">Tanggal</div><div class="value" id="detailDate" style="font-size:0.8rem;">-</div></div>
+            <div class="detail-item"><div class="label">Akurasi</div><div class="value gold" id="detailAccuracy">0%</div></div>
+            <div class="detail-item"><div class="label">Rating</div><div class="value" id="detailRating">-</div></div>
+            <div class="detail-item"><div class="label">Gerakan Bagus</div><div class="value green" id="detailGoodMoves">0</div></div>
+            <div class="detail-item"><div class="label">Blunder</div><div class="value red" id="detailBlunders">0</div></div>
+            <div class="detail-item"><div class="label">Kecepatan</div><div class="value blue" id="detailSpeed">0s</div></div>
+            <div class="detail-item"><div class="label">Timer</div><div class="value" id="detailTimer">-</div></div>
+        </div>
+        <div class="move-list" id="detailMoveList"><div style="color:#8aa3c9;text-align:center;">Riwayat gerakan</div></div>
+        <button class="btn-modal-action gray" onclick="closeModal('historyDetailModal')"><i class="fas fa-times"></i> Tutup</button>
+    </div>
+</div>
+
+<script>
+// ===== KONFIGURASI =====
+const CONFIG={BIN_ID:'6a3cd052da38895dfefbb5d5',API_KEY:'$2a$10$cd1IrJqQ3YgBdhLSJO0IHuCNdln2PYc0qoLrnVN9waRlmHU3t7MKK',BASE_URL:'https://api.jsonbin.io/v3/b'};
+
+// ===== FUNGSI JSONBIN =====
+async function getData(){try{const r=await fetch(`${CONFIG.BASE_URL}/${CONFIG.BIN_ID}`,{headers:{'X-Master-Key':CONFIG.API_KEY}});if(!r.ok)throw new Error('Gagal');const d=await r.json();return d.record||{users:[],rooms:[],matchmaking:[],gameHistory:[],chatGlobal:[],chatFriend:[]}}catch(e){return{users:[],rooms:[],matchmaking:[],gameHistory:[],chatGlobal:[],chatFriend:[]}}}
+
+async function updateData(d){try{const r=await fetch(`${CONFIG.BASE_URL}/${CONFIG.BIN_ID}`,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':CONFIG.API_KEY},body:JSON.stringify(d)});if(!r.ok)throw new Error('Gagal');return await r.json()}catch(e){throw e}}
+
+async function safeUpdateData(fn){const d=await getData();const u=await fn(d);return await updateData(u)}
+
+// ===== TOAST =====
+function showToast(m,t='info'){const e=document.getElementById('toast');if(e)e.remove();const a=document.createElement('div');a.id='toast';a.className=`toast ${t}`;a.textContent=m;document.body.appendChild(a);setTimeout(()=>a.remove(),3000)}
+
+// ===== SESSION =====
+function getUserSession(){const d=localStorage.getItem('chess_user');if(!d)return null;try{const p=JSON.parse(d);if(p&&p.username&&p.userId)return p;localStorage.removeItem('chess_user');return null}catch(e){localStorage.removeItem('chess_user');return null}}
+
+function checkSession(){const u=getUserSession();if(!u){window.location.href='index.html';return false}return true}
+
+function viewProfile(userId){window.location.href=`profil.html?id=${userId}`}
+
+// ===== SLIDER =====
+let curSlide=0;const total=5,track=document.getElementById('sliderTrack'),dots=document.querySelectorAll('.slider-dot');
+function goSlide(i){curSlide=i;track.style.transform=`translateX(-${i*20}%)`;dots.forEach((d,j)=>d.classList.toggle('active',j===i))}
+dots.forEach(d=>d.addEventListener('click',()=>goSlide(parseInt(d.dataset.index))));
+let si=setInterval(()=>goSlide((curSlide+1)%total),5000);
+document.querySelector('.slider-container').addEventListener('mouseenter',()=>clearInterval(si));
+document.querySelector('.slider-container').addEventListener('mouseleave',()=>{si=setInterval(()=>goSlide((curSlide+1)%total),5000)});
+
+// ===== TAB =====
+const tabs=document.querySelectorAll('.tab-btn'),contents={play:document.getElementById('tabPlay'),chat:document.getElementById('tabChat'),challenges:document.getElementById('tabChallenges'),friends:document.getElementById('tabFriends'),stats:document.getElementById('tabStats'),leaderboard:document.getElementById('tabLeaderboard'),history:document.getElementById('tabHistory')};
+tabs.forEach(b=>{b.addEventListener('click',()=>{tabs.forEach(t=>t.classList.remove('active'));b.classList.add('active');const t=b.dataset.tab;Object.keys(contents).forEach(k=>contents[k].classList.toggle('active',k===t));if(t==='friends')loadFriendsData();if(t==='leaderboard')loadLeaderboard();if(t==='challenges')loadChallenges();if(t==='history')loadHistory();if(t==='chat'){loadGlobalChat();loadFriendChat();loadChatCounts()}})});
+
+// ===== CHAT TAB SWITCH =====
+let currentChatTab = 'global';
+
+function switchChatTab(tab){
+    currentChatTab = tab;
+    document.querySelectorAll('.chat-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.chat===tab));
+    document.getElementById('chatGlobalContainer').style.display = tab==='global'?'flex':'none';
+    document.getElementById('chatFriendContainer').style.display = tab==='friend'?'flex':'none';
+    if(tab==='global') loadGlobalChat();
+    else loadFriendChat();
+}
+
+// ===== CHAT GLOBAL =====
+async function loadGlobalChat(){
+    if(!checkSession())return;
+    try{
+        const d=await getData();
+        const messages=d.chatGlobal||[];
+        const container=document.getElementById('globalChatMessages');
+        const u=getUserSession();
+        if(messages.length===0){
+            container.innerHTML='<div class="empty-state"><p>Belum ada pesan</p></div>';
+            return;
+        }
+        container.innerHTML='';
+        const showMsg = messages.slice(-50);
+        showMsg.forEach(msg=>{
+            const div=document.createElement('div');
+            div.className=`chat-message ${msg.userId===u.userId?'own':''}`;
+            const rank=getRank(msg.elo||100);
+            const isOnline = msg.status==='online';
+            div.innerHTML=`
+                <div class="msg-header">
+                    <span class="msg-username" onclick="viewProfile('${msg.userId}')">
+                        ${msg.username}
+                        <span class="rank-badge ${rank.class}">${rank.label}</span>
+                        ${isOnline?'🟢':'⚪'}
+                    </span>
+                    <span class="msg-time">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                </div>
+                <div class="msg-body">${escapeHtml(msg.message)}</div>
+            `;
+            container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+        
+        const onlineUsers = d.users.filter(x=>x.status==='online');
+        document.getElementById('globalOnlineCount').textContent = onlineUsers.length;
+    }catch(e){}
+}
+
+async function sendGlobalMessage(){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    const input=document.getElementById('globalChatInput');
+    const msg=input.value.trim();
+    if(!msg){showToast('⚠️ Pesan kosong','error');return}
+    if(msg.length>200){showToast('⚠️ Maksimal 200 karakter','error');return}
+    try{
+        await safeUpdateData(async d=>{
+            if(!d.chatGlobal) d.chatGlobal=[];
+            const user=d.users.find(x=>x.userId===u.userId);
+            d.chatGlobal.push({
+                userId:u.userId,
+                username:u.username,
+                elo:user?user.elo:100,
+                status:user?user.status:'online',
+                message:msg,
+                timestamp:Date.now()
+            });
+            if(d.chatGlobal.length>200) d.chatGlobal=d.chatGlobal.slice(-200);
+            return d;
+        });
+        document.getElementById('globalChatInput').value='';
+        loadGlobalChat();
+    }catch(e){showToast('❌ Gagal kirim pesan','error')}
+}
+
+// ===== CHAT TEMAN - PER USER (Seperti WhatsApp) =====
+async function loadFriendChat(){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    try{
+        const d=await getData();
+        const cu=d.users.find(x=>x.userId===u.userId);
+        if(!cu)return;
+        const friends=cu.friends||[];
+        
+        // Ambil semua pesan chat teman yang melibatkan user ini
+        const allMessages = d.chatFriend||[];
+        
+        // Filter pesan yang melibatkan user dan teman-temannya
+        const relevantMessages = allMessages.filter(msg => 
+            (msg.fromId === u.userId && friends.includes(msg.toId)) ||
+            (msg.toId === u.userId && friends.includes(msg.fromId))
+        );
+        
+        // Kelompokkan berdasarkan pasangan user (conversationId = partnerId)
+        const conversations = {};
+        relevantMessages.forEach(msg => {
+            const partnerId = msg.fromId === u.userId ? msg.toId : msg.fromId;
+            if (!conversations[partnerId]) {
+                conversations[partnerId] = [];
+            }
+            conversations[partnerId].push(msg);
+        });
+        
+        const container = document.getElementById('friendChatMessages');
+        const partnerIds = Object.keys(conversations);
+        
+        if (partnerIds.length === 0) {
+            container.innerHTML = '<div class="empty-state"><p>Belum ada percakapan dengan teman</p></div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        
+        // Tampilkan percakapan per teman
+        partnerIds.forEach(partnerId => {
+            const partner = d.users.find(x => x.userId === partnerId);
+            if (!partner) return;
+            
+            const msgs = conversations[partnerId].slice(-30); // 30 pesan terakhir
+            const isOnline = partner.status === 'online';
+            const rank = getRank(partner.elo||100);
+            
+            // Header percakapan dengan teman (seperti di WhatsApp)
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'friend-conversation-header';
+            headerDiv.style.borderLeftColor = isOnline ? '#51cf66' : '#5a7394';
+            headerDiv.onclick = () => viewProfile(partnerId);
+            
+            // Hitung pesan belum dibaca (dari teman ke user)
+            const unreadCount = msgs.filter(m => m.toId === u.userId && !m.read).length;
+            
+            headerDiv.innerHTML = `
+                <div class="friend-avatar" style="border-color:${isOnline ? '#51cf66' : '#2a405a'}">
+                    ${partner.username.charAt(0).toUpperCase()}
+                </div>
+                <span class="friend-name">${partner.username}</span>
+                <span class="friend-status-text ${isOnline ? 'online' : ''}">
+                    ${isOnline ? '🟢 Online' : '⚪ Offline'}
+                </span>
+                <span class="friend-elo-badge">⭐ ${partner.elo||100}</span>
+                ${unreadCount > 0 ? `<span class="unread-badge">${unreadCount}</span>` : ''}
+            `;
+            container.appendChild(headerDiv);
+            
+            // Tampilkan pesan-pesan dalam percakapan ini
+            msgs.forEach(msg => {
+                const isOwn = msg.fromId === u.userId;
+                const div = document.createElement('div');
+                div.className = `chat-message ${isOwn ? 'own' : ''}`;
+                const sender = isOwn ? u : partner;
+                const senderRank = getRank(sender ? sender.elo : 100);
+                div.innerHTML = `
+                    <div class="msg-header">
+                        <span class="msg-username" onclick="viewProfile('${msg.fromId}')">
+                            ${isOwn ? '<span class="is-own">Anda</span>' : (sender ? sender.username : 'Unknown')}
+                            ${!isOwn ? `<span class="rank-badge ${senderRank.class}">${senderRank.label}</span>` : ''}
+                        </span>
+                        <span class="msg-time">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="msg-body">${escapeHtml(msg.message)}</div>
+                `;
+                container.appendChild(div);
+            });
+        });
+        
+        container.scrollTop = container.scrollHeight;
+        
+        // Update status teman online
+        const onlineFriends = d.users.filter(x => friends.includes(x.userId) && x.status === 'online');
+        document.getElementById('friendChatCount').textContent = onlineFriends.length;
+        
+        // Tandai pesan sebagai sudah dibaca
+        await markMessagesAsRead(d, u.userId, friends);
+        
+    } catch(e) {
+        console.error('Load friend chat error:', e);
+    }
+}
+
+async function markMessagesAsRead(d, userId, friends){
+    try{
+        // Tandai semua pesan yang diterima user dari teman sebagai sudah dibaca
+        const updated = (d.chatFriend||[]).map(msg => {
+            if (msg.toId === userId && friends.includes(msg.fromId)) {
+                return { ...msg, read: true };
+            }
+            return msg;
+        });
+        d.chatFriend = updated;
+        await updateData(d);
+    }catch(e){}
+}
+
+async function sendFriendMessage(){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    const input=document.getElementById('friendChatInput');
+    const msg=input.value.trim();
+    if(!msg){showToast('⚠️ Pesan kosong','error');return}
+    if(msg.length>200){showToast('⚠️ Maksimal 200 karakter','error');return}
+    try{
+        const d=await getData();
+        const cu=d.users.find(x=>x.userId===u.userId);
+        if(!cu){showToast('❌ Data tidak ditemukan','error');return}
+        const friends=cu.friends||[];
+        if(friends.length===0){showToast('⚠️ Belum ada teman','error');return}
+        
+        // Kirim pesan ke semua teman (seperti WhatsApp broadcast ke kontak)
+        // Tapi pesan tersimpan per user (dengan toId spesifik)
+        await safeUpdateData(async d=>{
+            if(!d.chatFriend) d.chatFriend=[];
+            // Kirim ke setiap teman
+            friends.forEach(friendId => {
+                const friend = d.users.find(x => x.userId === friendId);
+                if(friend) {
+                    d.chatFriend.push({
+                        fromId: u.userId,
+                        fromName: u.username,
+                        toId: friendId,
+                        toName: friend.username,
+                        message: msg,
+                        timestamp: Date.now(),
+                        read: false // Belum dibaca oleh teman
+                    });
+                }
+            });
+            // Batasi jumlah pesan
+            if(d.chatFriend.length>1000) d.chatFriend=d.chatFriend.slice(-1000);
+            return d;
+        });
+        
+        document.getElementById('friendChatInput').value='';
+        const onlineFriends = d.users.filter(x => friends.includes(x.userId) && x.status === 'online');
+        showToast(`✅ Pesan terkirim ke ${onlineFriends.length} teman online`,'success');
+        loadFriendChat();
+    }catch(e){showToast('❌ Gagal kirim pesan','error')}
+}
+
+// ===== CHAT COUNTS =====
+async function loadChatCounts(){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    try{
+        const d=await getData();
+        const cu=d.users.find(x=>x.userId===u.userId);
+        if(!cu)return;
+        const friends=cu.friends||[];
+        // Hitung pesan belum dibaca dari teman
+        const unreadMsgs = (d.chatFriend||[]).filter(msg => 
+            msg.toId === u.userId && 
+            friends.includes(msg.fromId) && 
+            !msg.read
+        );
+        const badge=document.getElementById('friendChatBadge');
+        if(unreadMsgs.length>0){
+            badge.style.display='inline';
+            badge.textContent=unreadMsgs.length;
+        }else{
+            badge.style.display='none';
+        }
+    }catch(e){}
+}
+
+// ===== ESCAPE HTML =====
+function escapeHtml(text){
+    const div=document.createElement('div');
+    div.textContent=text;
+    return div.innerHTML;
+}
+
+// ===== COPY ID =====
+document.getElementById('userIdDisplay').addEventListener('click',async()=>{const id=document.getElementById('userIdText').textContent;try{await navigator.clipboard.writeText(id);showToast('✅ ID disalin!','success')}catch{const i=document.createElement('input');i.value=id;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);showToast('✅ ID disalin!','success')}});
+
+// ===== MODAL =====
+function openModal(id){document.getElementById(id).classList.add('show');if(id==='onlineModal')loadOnlineFriends();if(id==='globalChallengeModal')loadGlobalOnlinePlayers()}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===e.currentTarget)o.classList.remove('show')})});
+
+// ===== GENERATE =====
+function generateRoomId(){return String(Math.floor(10000000+Math.random()*90000000))}
+function createEmptyBoard(){const b=Array(8).fill().map(()=>Array(8).fill(null));const back=['r','n','b','q','k','b','n','r'];for(let c=0;c<8;c++){b[0][c]={type:back[c],color:'b'};b[1][c]={type:'p',color:'b'};b[6][c]={type:'p',color:'w'};b[7][c]={type:back[c],color:'w'}}return b}
+
+// ===== CHALLENGE FUNCTIONS =====
+async function createChallengeRoom(tid,tname,timerEnabled,timerMinutes,isGlobal=false){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const te=timerEnabled!==undefined?timerEnabled:document.getElementById('onlineTimerToggle').checked;const tm=timerMinutes||parseInt(document.getElementById('onlineTimerMinutes').value)||5;localStorage.setItem('matchmaking_settings',JSON.stringify({timerEnabled:te,timerMinutes:tm}));const uw=Math.random()<0.5,rid=generateRoomId();const room={roomId:rid,hostId:uw?u.userId:tid,hostName:uw?u.username:tname,player2Id:uw?tid:u.userId,player2Name:uw?tname:u.username,status:'waiting',board:null,currentTurn:'w',castling:{w:{kingSide:true,queenSide:true},b:{kingSide:true,queenSide:true}},enPassantTarget:null,lastMove:null,createdAt:Date.now(),challenge:true,timerEnabled:te,timerMinutes:tm,gameMoves:[],moveTimestamps:[],timeWhite:tm*60,timeBlack:tm*60,activeTimer:'w',isGlobal:isGlobal};await safeUpdateData(async d=>{if(!d.rooms)d.rooms=[];d.rooms.push(room);const tu=d.users.find(x=>x.userId===tid);if(tu){if(!tu.challenges)tu.challenges=[];tu.challenges=tu.challenges.filter(c=>c.fromId!==u.userId);tu.challenges.push({roomId:rid,fromId:u.userId,fromName:u.username,timerEnabled:te,timerMinutes:tm,createdAt:Date.now(),isGlobal:isGlobal})}return d});showToast(`✅ ${isGlobal?'Invite global dikirim!':`Tantangan ke ${tname}!`}`,'success');localStorage.setItem('online_room',JSON.stringify({roomId:rid,isHost:uw}));setTimeout(()=>window.location.href='arena-online.html',500)}catch(e){showToast('❌ Gagal','error')}}
+
+// ===== GLOBAL CHALLENGE =====
+async function loadGlobalOnlinePlayers(){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    try{
+        const d=await getData();
+        const online = d.users.filter(x=>x.status==='online' && x.userId!==u.userId);
+        const list=document.getElementById('globalOnlineList');
+        if(online.length===0){
+            list.innerHTML='<div class="empty-state"><p>Tidak ada pemain online</p></div>';
+            return;
+        }
+        list.innerHTML='';
+        online.forEach(p=>{
+            const div=document.createElement('div');
+            div.className='online-friend-item';
+            const rank=getRank(p.elo||100);
+            div.innerHTML=`
+                <div class="info">
+                    <div class="avatar">${p.username.charAt(0).toUpperCase()}</div>
+                    <div class="name">${p.username}</div>
+                    <div class="status">🟢 Online · ${rank.label}</div>
+                </div>
+                <button class="btn-challenge" onclick="challengeGlobalPlayer('${p.userId}','${p.username}')">
+                    <i class="fas fa-swords"></i> Tantang
+                </button>
+            `;
+            list.appendChild(div);
+        });
+    }catch(e){}
+}
+
+async function challengeGlobalPlayer(userId,username){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    if(userId===u.userId){showToast('⚠️ Ini Anda sendiri','info');return}
+    try{
+        const d=await getData();
+        const target=d.users.find(x=>x.userId===userId);
+        if(!target){showToast('❌ Pemain tidak ditemukan','error');return}
+        if(target.status!=='online'){showToast('❌ Pemain offline','error');return}
+        const te=document.getElementById('globalTimerToggle').checked;
+        const tm=parseInt(document.getElementById('globalTimerMinutes').value)||5;
+        await createChallengeRoom(userId,username,te,tm,true);
+    }catch(e){showToast('❌ Gagal','error')}
+}
+
+async function sendGlobalInvite(){
+    if(!checkSession())return;
+    const u=getUserSession();
+    if(!u)return;
+    try{
+        const d=await getData();
+        const online = d.users.filter(x=>x.status==='online' && x.userId!==u.userId);
+        if(online.length===0){showToast('⚠️ Tidak ada pemain online','error');return}
+        const te=document.getElementById('globalTimerToggle').checked;
+        const tm=parseInt(document.getElementById('globalTimerMinutes').value)||5;
+        const rid=generateRoomId();
+        const room={roomId:rid,hostId:u.userId,hostName:u.username,player2Id:null,player2Name:null,status:'waiting',board:null,currentTurn:'w',castling:{w:{kingSide:true,queenSide:true},b:{kingSide:true,queenSide:true}},enPassantTarget:null,lastMove:null,createdAt:Date.now(),challenge:true,timerEnabled:te,timerMinutes:tm,gameMoves:[],moveTimestamps:[],timeWhite:tm*60,timeBlack:tm*60,activeTimer:'w',isGlobal:true,globalInvite:true};
+        await safeUpdateData(async d=>{
+            if(!d.rooms)d.rooms=[];d.rooms.push(room);
+            online.forEach(p=>{
+                const tu=d.users.find(x=>x.userId===p.userId);
+                if(tu){if(!tu.challenges)tu.challenges=[];tu.challenges=tu.challenges.filter(c=>c.fromId!==u.userId);tu.challenges.push({roomId:rid,fromId:u.userId,fromName:u.username,timerEnabled:te,timerMinutes:tm,createdAt:Date.now(),isGlobal:true})}
+            });
+            return d;
+        });
+        showToast(`✅ Invite global dikirim ke ${online.length} pemain!`,'success');
+        closeModal('globalChallengeModal');
+        setTimeout(()=>{
+            if(confirm('Apakah Anda ingin menunggu di room? Klik OK untuk masuk room.')){
+                localStorage.setItem('online_room',JSON.stringify({roomId:rid,isHost:true}));
+                window.location.href='arena-online.html';
+            }
+        },500);
+    }catch(e){showToast('❌ Gagal kirim invite','error')}
+}
+
+// ===== CHALLENGE FRIEND =====
+async function challengeFriend(fid){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData();const f=d.users.find(x=>x.userId===fid);if(!f){showToast('❌ Teman tidak ditemukan','error');return}if(f.status!=='online'){showToast('❌ Teman offline','error');return}if(d.rooms&&d.rooms.find(r=>(r.hostId===fid||r.player2Id===fid)&&(r.status==='waiting'||r.status==='playing'))){showToast('❌ Teman sedang bermain','error');return}await createChallengeRoom(fid,f.username)}catch(e){showToast('❌ Gagal','error')}}
+
+// ===== ONLINE FRIENDS =====
+async function loadOnlineFriends(){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData(),cu=d.users.find(x=>x.userId===u.userId);if(!cu)return;const friends=cu.friends||[],online=d.users.filter(x=>friends.includes(x.userId)&&x.status==='online'&&x.userId!==u.userId);const c=document.getElementById('onlineFriendsList');if(online.length===0){c.innerHTML='<div class="empty-state"><p>Tidak ada teman online</p></div>';return}c.innerHTML='';online.forEach(f=>{const div=document.createElement('div');div.className='online-friend-item';div.innerHTML=`<div class="info"><div class="avatar">${f.username.charAt(0).toUpperCase()}</div><div class="name">${f.username}</div><div class="status">🟢 Online</div></div><button class="btn-challenge" onclick="challengeFriend('${f.userId}')"><i class="fas fa-swords"></i> Tantang</button>`;c.appendChild(div)})}catch(e){}}
+
+// ===== CHALLENGES =====
+async function loadChallenges(){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData(),cu=d.users.find(x=>x.userId===u.userId);if(!cu)return;if(!cu.challenges){cu.challenges=[];await safeUpdateData(async d=>{const ud=d.users.find(x=>x.userId===u.userId);if(ud)ud.challenges=[];return d})}const ch=cu.challenges||[],valid=[];for(const c of ch){const r=d.rooms?.find(x=>x.roomId===c.roomId);if(r&&(r.status==='waiting'||r.status==='playing'))valid.push(c)}if(valid.length!==ch.length){await safeUpdateData(async d=>{const ud=d.users.find(x=>x.userId===u.userId);if(ud)ud.challenges=valid;return d})}const badge=document.getElementById('challengeBadge');if(valid.length>0){badge.style.display='inline';badge.textContent=valid.length}else badge.style.display='none';const container=document.getElementById('challengeList');if(valid.length===0){container.innerHTML='<div class="empty-state"><p>Tidak ada tantangan</p></div>';return}container.innerHTML='';for(const c of valid){const s=d.users.find(x=>x.userId===c.fromId);if(!s)continue;const r=d.rooms?.find(x=>x.roomId===c.roomId),active=r&&(r.status==='waiting'||r.status==='playing');const div=document.createElement('div');div.className='challenge-item';let act='';if(active){act=`<button class="btn-sm accept" onclick="acceptChallenge('${c.roomId}','${s.userId}')"><i class="fas fa-check"></i> Terima</button><button class="btn-sm reject" onclick="rejectChallenge('${c.roomId}')"><i class="fas fa-times"></i> Tolak</button>`}else{act='<button class="btn-sm pending" disabled><i class="fas fa-clock"></i> Kadaluarsa</button>'}const tt=c.timerEnabled?`${c.timerMinutes} menit`:'Tanpa timer';const tag=c.isGlobal?'🌐 Global':'👤 Personal';div.innerHTML=`<div class="info"><div class="avatar">${s.username.charAt(0).toUpperCase()}</div><div class="details"><div class="name">${s.username} <span style="font-size:0.55rem;color:#c97ae0;">${tag}</span></div><div class="challenge-time">⏱️ ${tt} · ${new Date(c.createdAt).toLocaleTimeString()}</div></div></div><div class="actions">${act}</div>`;container.appendChild(div)}}catch(e){}}
+
+async function acceptChallenge(rid,sid){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData(),r=d.rooms?.find(x=>x.roomId===rid),cu=d.users.find(x=>x.userId===u.userId);if(!r||!cu){showToast('❌ Room tidak tersedia','error');loadChallenges();return}if(r.status!=='waiting'){showToast('❌ Room sudah tidak tersedia','error');await safeUpdateData(async d=>{const ud=d.users.find(x=>x.userId===u.userId);if(ud&&ud.challenges)ud.challenges=ud.challenges.filter(c=>c.roomId!==rid);return d});loadChallenges();return}localStorage.setItem('matchmaking_settings',JSON.stringify({timerEnabled:r.timerEnabled!==undefined?r.timerEnabled:true,timerMinutes:r.timerMinutes||5}));await safeUpdateData(async d=>{const rd=d.rooms?.find(x=>x.roomId===rid);if(rd){if(rd.player2Id===u.userId||rd.hostId===u.userId){rd.status='playing';rd.board=createEmptyBoard();rd.timeWhite=(rd.timerMinutes||5)*60;rd.timeBlack=(rd.timerMinutes||5)*60}else{rd.player2Id=u.userId;rd.player2Name=u.username;rd.status='playing';rd.board=createEmptyBoard();rd.timeWhite=(rd.timerMinutes||5)*60;rd.timeBlack=(rd.timerMinutes||5)*60}}const ud=d.users.find(x=>x.userId===u.userId);if(ud&&ud.challenges)ud.challenges=ud.challenges.filter(c=>c.roomId!==rid);return d});showToast('✅ Bergabung!','success');localStorage.setItem('online_room',JSON.stringify({roomId:rid,isHost:r.hostId===u.userId}));window.location.href='arena-online.html'}catch(e){showToast('❌ Gagal','error')}}
+
+async function rejectChallenge(rid){if(!checkSession())return;const u=getUserSession();if(!u)return;try{await safeUpdateData(async d=>{const ud=d.users.find(x=>x.userId===u.userId);if(ud&&ud.challenges)ud.challenges=ud.challenges.filter(c=>c.roomId!==rid);return d});showToast('❌ Ditolak','info');loadChallenges()}catch(e){}}
+
+// ===== FRIENDS =====
+async function loadFriendsData(){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData(),cu=d.users.find(x=>x.userId===u.userId);if(!cu)return;const req=cu.friendRequests||[],badge=document.getElementById('friendRequestBadge');if(req.length>0){badge.style.display='inline';badge.textContent=req.length}else badge.style.display='none';renderFriendRequests(req,d.users);renderFriendsList(cu.friends||[],d.users)}catch(e){}}
+
+function renderFriendRequests(req,all){const c=document.getElementById('friendRequestsList');if(req.length===0){c.innerHTML='<div class="empty-state"><p>Tidak ada permintaan</p></div>';return}c.innerHTML='';req.forEach(id=>{const s=all.find(x=>x.userId===id);if(!s)return;const div=document.createElement('div');div.className='friend-item';div.innerHTML=`<div class="info"><div class="avatar">${s.username.charAt(0).toUpperCase()}</div><div class="details"><div class="name">${s.username}</div><div class="friend-id">ID: ${s.userId}</div><div class="friend-status ${s.status==='online'?'online':'offline'}">${s.status==='online'?'🟢 Online':'⚪ Offline'}</div></div></div><div class="actions"><button class="btn-sm accept" onclick="acceptFriend('${s.userId}')"><i class="fas fa-check"></i> Terima</button><button class="btn-sm reject" onclick="rejectFriend('${s.userId}')"><i class="fas fa-times"></i> Tolak</button></div>`;c.appendChild(div)})}
+
+function renderFriendsList(friends,all){const c=document.getElementById('friendsList');if(friends.length===0){c.innerHTML='<div class="empty-state"><i class="fas fa-user-friends"></i><p>Belum ada teman</p></div>';return}c.innerHTML='';friends.forEach(id=>{const f=all.find(x=>x.userId===id);if(!f)return;const div=document.createElement('div');div.className='friend-item';div.innerHTML=`<div class="info"><div class="avatar">${f.username.charAt(0).toUpperCase()}</div><div class="details"><div class="name">${f.username}</div><div class="friend-id">ID: ${f.userId}</div><div class="friend-status ${f.status==='online'?'online':'offline'}">${f.status==='online'?'🟢 Online':'⚪ Offline'}</div></div></div><div class="actions">${f.status==='online'?`<button class="btn-sm accept" onclick="challengeFriend('${f.userId}')" style="background:#2f5b8a;color:white;border:1px solid #5a83b5;"><i class="fas fa-swords"></i> Tantang</button>`:''}<button class="btn-sm remove" onclick="removeFriend('${f.userId}')"><i class="fas fa-user-minus"></i> Hapus</button></div>`;c.appendChild(div)})}
+
+async function acceptFriend(sid){if(!checkSession())return;const u=getUserSession();if(!u)return;try{await safeUpdateData(async d=>{const cu=d.users.find(x=>x.userId===u.userId),s=d.users.find(x=>x.userId===sid);if(!cu||!s)return d;cu.friendRequests=cu.friendRequests.filter(id=>id!==sid);if(!cu.friends)cu.friends=[];if(!cu.friends.includes(sid))cu.friends.push(sid);if(!s.friends)s.friends=[];if(!s.friends.includes(cu.userId))s.friends.push(cu.userId);if(s.sentRequests)s.sentRequests=s.sentRequests.filter(id=>id!==cu.userId);return d});showToast('✅ Teman ditambahkan!','success');loadFriendsData()}catch(e){showToast('❌ Gagal','error')}}
+
+async function rejectFriend(sid){if(!checkSession())return;const u=getUserSession();if(!u)return;try{await safeUpdateData(async d=>{const cu=d.users.find(x=>x.userId===u.userId);if(cu)cu.friendRequests=cu.friendRequests.filter(id=>id!==sid);return d});showToast('❌ Ditolak','info');loadFriendsData()}catch(e){}}
+
+async function removeFriend(fid){if(!confirm('Yakin hapus teman ini?'))return;if(!checkSession())return;const u=getUserSession();if(!u)return;try{await safeUpdateData(async d=>{const cu=d.users.find(x=>x.userId===u.userId),f=d.users.find(x=>x.userId===fid);if(cu&&f){cu.friends=cu.friends.filter(id=>id!==fid);f.friends=f.friends.filter(id=>id!==cu.userId)}return d});showToast('🗑️ Dihapus','info');loadFriendsData()}catch(e){}}
+
+// ===== SEARCH =====
+document.getElementById('searchFriendBtn').addEventListener('click',async()=>{if(!checkSession())return;const input=document.getElementById('searchFriendInput'),uid=input.value.trim(),res=document.getElementById('searchResult'),content=document.getElementById('resultContent');if(!uid||uid.length!==8||!/^\d+$/.test(uid)){showToast('⚠️ ID 8 digit!','error');return}const u=getUserSession();if(!u)return;try{const d=await getData(),target=d.users.find(x=>x.userId===uid),cu=d.users.find(x=>x.userId===u.userId);if(!target){showToast('❌ Tidak ditemukan','error');res.classList.remove('show');return}if(target.userId===cu.userId){showToast('⚠️ ID sendiri!','info');res.classList.remove('show');return}const isFriend=cu.friends&&cu.friends.includes(target.userId),isSent=cu.sentRequests&&cu.sentRequests.includes(target.userId),isRec=cu.friendRequests&&cu.friendRequests.includes(target.userId);let btn='';if(isFriend)btn='<button class="btn-add added" disabled><i class="fas fa-check"></i> Sudah Teman</button>';else if(isSent)btn='<button class="btn-add added" disabled><i class="fas fa-clock"></i> Menunggu</button>';else if(isRec)btn=`<button class="btn-add" onclick="acceptFriend('${target.userId}')"><i class="fas fa-check"></i> Terima</button> <button class="btn-sm reject" onclick="rejectFriend('${target.userId}')" style="padding:0.2rem 0.8rem;border-radius:30px;border:none;cursor:pointer;font-size:0.7rem;font-weight:600;background:#ff6b6b;color:white;">Tolak</button>`;else{btn=`<button class="btn-add" onclick="sendFriendRequest('${target.userId}')"><i class="fas fa-user-plus"></i> Tambah Teman</button>`;if(target.status==='online')btn+=`<button class="btn-add" onclick="challengeFriend('${target.userId}')" style="background:#3d7a4a;border-color:#5da06b;margin-left:0.3rem;"><i class="fas fa-swords"></i> Tantang</button>`}const rank=getRank(target.elo||100);content.innerHTML=`<div class="info"><div class="avatar">${target.username.charAt(0).toUpperCase()}</div><div class="details"><div class="name">${target.username}</div><div class="friend-id">ID: ${target.userId}</div><div class="friend-status ${target.status==='online'?'online':'offline'}">${target.status==='online'?'🟢 Online':'⚪ Offline'}</div><div class="friend-elo">⭐ ELO: ${target.elo||100} · ${rank.label}</div></div></div><div class="actions">${btn}</div>`;res.classList.add('show')}catch(e){showToast('❌ Gagal','error')}});
+
+document.getElementById('searchFriendInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchFriendBtn').click()});
+
+async function sendFriendRequest(tid){if(!checkSession())return;const u=getUserSession();if(!u)return;try{await safeUpdateData(async d=>{const cu=d.users.find(x=>x.userId===u.userId),t=d.users.find(x=>x.userId===tid);if(cu&&t){if(!t.friendRequests)t.friendRequests=[];if(!t.friendRequests.includes(cu.userId))t.friendRequests.push(cu.userId);if(!cu.sentRequests)cu.sentRequests=[];if(!cu.sentRequests.includes(tid))cu.sentRequests.push(tid)}return d});showToast('✅ Permintaan dikirim!','success');document.getElementById('searchResult').classList.remove('show');document.getElementById('searchFriendInput').value='';loadFriendsData()}catch(e){showToast('❌ Gagal','error')}}
+
+// ===== RANK =====
+function getRank(e){if(e>=2000)return{label:'Grandmaster',class:'grandmaster'};if(e>=1700)return{label:'Master',class:'master'};if(e>=1400)return{label:'Ahli',class:'ahli'};if(e>=1200)return{label:'Menengah',class:'menengah'};return{label:'Pemula',class:'pemula'}}
+
+// ===== LEADERBOARD =====
+async function loadLeaderboard(){
+    if(!checkSession())return;
+    try{
+        const d=await getData();
+        const filtered = d.users.filter(x => (x.elo||100) >= 1000);
+        const sorted=[...filtered].sort((a,b)=>(b.elo||100)-(a.elo||100));
+        const list=document.getElementById('leaderboardList');
+        list.innerHTML='';
+        const medals=['🥇','🥈','🥉'],u=getUserSession();
+        if(sorted.length===0){
+            list.innerHTML='<div class="empty-state"><p>Belum ada pemain dengan ELO 1000+</p></div>';
+            return;
+        }
+        sorted.slice(0,10).forEach((x,i)=>{
+            const div=document.createElement('div');
+            div.className='lb-item';
+            const medal=i<3?medals[i]:`#${i+1}`;
+            const isCur=u&&x.userId===u.userId;
+            const rank=getRank(x.elo||100);
+            div.innerHTML=`
+                <span class="lb-rank">${medal}</span>
+                <span class="lb-avatar">${x.username.charAt(0).toUpperCase()}</span>
+                <span class="lb-name ${isCur?'highlight':''}" onclick="viewProfile('${x.userId}')" title="Klik untuk lihat profil">${x.username}${isCur?' ⭐':''}</span>
+                <span class="lb-rank-badge ${rank.class}">${rank.label}</span>
+                <span class="lb-elo">${x.elo||100}</span>
+                <span class="lb-view-profile" onclick="event.stopPropagation();viewProfile('${x.userId}')"><i class="fas fa-user"></i></span>
+            `;
+            list.appendChild(div);
+        });
+        if(sorted.length>10){
+            const div=document.createElement('div');
+            div.className='lb-item';
+            div.style.justifyContent='center';
+            div.style.borderBottom='none';
+            div.innerHTML=`<span style="color:#5a7394;font-size:0.7rem;">+${sorted.length-10} pemain lainnya</span>`;
+            list.appendChild(div);
+        }
+    }catch(e){
+        document.getElementById('leaderboardList').innerHTML='<div class="loading-text">❌ Gagal</div>';
+    }
+}
+
+// ===== HISTORY =====
+async function loadHistory(){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData(),container=document.getElementById('historyGameList'),cu=d.users.find(x=>x.userId===u.userId);if(!cu)return;const history=cu.gameHistory||[];if(history.length===0){container.innerHTML='<div class="empty-state"><i class="fas fa-clock"></i><p>Belum ada riwayat</p></div>';return}container.innerHTML='';history.reverse().forEach((game,idx)=>{const div=document.createElement('div');div.className='history-game-item';const isWin=game.result==='win',isDraw=game.result==='draw',resText=isWin?'🎉 Menang':isDraw?'🤝 Seri':'💀 Kalah',resClass=isWin?'win':isDraw?'draw':'lose',ec=game.eloChange||0,ecClass=ec>0?'positive':ec<0?'negative':'',ecText=ec>0?`+${ec}`:`${ec}`;div.innerHTML=`<div class="game-info"><div class="game-result ${resClass}">${resText}</div><div class="game-opponent"><i class="fas fa-user"></i> ${game.opponent||'Unknown'}</div><div class="game-elo-change ${ecClass}">${ecText} ELO</div><div class="game-date"><i class="fas fa-calendar-alt"></i> ${game.date||new Date(game.timestamp).toLocaleDateString()}</div></div><button class="game-detail-btn" onclick="showHistoryDetail(${idx})"><i class="fas fa-eye"></i> Detail</button>`;container.appendChild(div)});window._historyData=history}catch(e){document.getElementById('historyGameList').innerHTML='<div class="empty-state"><p>❌ Gagal</p></div>'}}
+
+function showHistoryDetail(idx){const h=window._historyData||[],game=h[idx];if(!game)return;const modal=document.getElementById('historyDetailModal');document.getElementById('historyModalTitle').textContent=`Detail Permainan #${idx+1}`;document.getElementById('historyModalSub').textContent=`Dengan ${game.opponent||'Unknown'}`;const isWin=game.result==='win',isDraw=game.result==='draw',resText=isWin?'🎉 Menang':isDraw?'🤝 Seri':'💀 Kalah',resColor=isWin?'#7ae0a0':isDraw?'#f5c542':'#ff6b6b';document.getElementById('detailResult').textContent=resText;document.getElementById('detailResult').style.color=resColor;document.getElementById('detailOpponent').textContent=game.opponent||'Unknown';const ec=game.eloChange||0,ecText=ec>0?`+${ec}`:`${ec}`,ecColor=ec>0?'#7ae0a0':ec<0?'#ff6b6b':'#f5c542';document.getElementById('detailEloChange').textContent=ecText;document.getElementById('detailEloChange').style.color=ecColor;document.getElementById('detailDate').textContent=game.date||new Date(game.timestamp).toLocaleString();const a=game.analysis||{};document.getElementById('detailAccuracy').textContent=(a.accuracy||0)+'%';document.getElementById('detailRating').textContent=a.rating||'Pemula';document.getElementById('detailGoodMoves').textContent=a.goodMoves||0;document.getElementById('detailBlunders').textContent=a.blunders||0;document.getElementById('detailSpeed').textContent=a.avgSpeed?a.avgSpeed.toFixed(1)+'s':'--';document.getElementById('detailTimer').textContent=game.timer?`${game.timer} menit`:'Tanpa Timer';const ml=document.getElementById('detailMoveList');ml.innerHTML='';const moves=game.moves||[];if(moves.length===0){ml.innerHTML='<div style="color:#8aa3c9;text-align:center;">Tidak ada gerakan</div>'}else{let mn=1,html='';for(let i=0;i<moves.length;i+=2){const w=moves[i],b=moves[i+1];html+=`<div><span class="move-num">${mn}.</span><span class="move-white">${w?w.move:''}</span>${b?` <span class="move-black">${b.move}</span>`:''}</div>`;mn++}ml.innerHTML=html}modal.classList.add('show')}
+
+document.getElementById('closeHistoryModal').addEventListener('click',()=>closeModal('historyDetailModal'));
+
+// ===== CHAT KEYBOARD =====
+document.getElementById('globalChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendGlobalMessage()});
+document.getElementById('friendChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendFriendMessage()});
+
+// ===== DISPLAY =====
+function displayDashboard(u){const rank=getRank(u.elo||100);document.getElementById('userIdText').textContent=u.userId||'00000000';document.getElementById('userName').textContent=u.username;document.getElementById('userElo').textContent=u.elo||100;document.getElementById('userRank').textContent=rank.label;document.getElementById('userAvatar').textContent=u.username.charAt(0).toUpperCase();document.getElementById('eloStat').textContent=u.elo||100;document.getElementById('rankStat').textContent=rank.label;document.getElementById('totalGames').textContent=u.gamesPlayed||0;document.getElementById('totalWins').textContent=u.gamesWon||0;const s=document.getElementById('userStatus');if(u.status==='online'){s.className='user-status online';s.textContent='Online'}else{s.className='user-status offline';s.textContent='Offline'}const gp=u.gamesPlayed||0,gw=u.gamesWon||0,ta=u.totalAccuracy||0,ts=u.totalSpeed||0,gws=u.gamesWithStats||0,cs=u.currentStreak||0;const wr=gp>0?Math.round((gw/gp)*100):0;document.getElementById('winRateStat').textContent=wr+'%';document.getElementById('winRateBar').style.width=wr+'%';const aa=gws>0?Math.round(ta/gws):0;document.getElementById('accuracyStat').textContent=aa+'%';const as=gws>0?(ts/gws):0;document.getElementById('speedStat').textContent=as>0?as.toFixed(1)+'s':'--';document.getElementById('streakStat').textContent=cs}
+
+// ===== LOAD =====
+async function loadDashboard(){if(!checkSession())return;const u=getUserSession();if(!u)return;try{const d=await getData(),cu=d.users.find(x=>x.userId===u.userId);if(cu){if(cu.status!=='online'){await safeUpdateData(async d=>{const ud=d.users.find(x=>x.userId===u.userId);if(ud)ud.status='online';return d})}localStorage.setItem('chess_user',JSON.stringify({userId:cu.userId,username:cu.username,elo:cu.elo||100,rank:cu.rank||'Pemula'}));displayDashboard(cu);if(cu.gameHistory)window._historyData=cu.gameHistory}else{localStorage.removeItem('chess_user');window.location.href='index.html'}}catch(e){showToast('❌ Gagal memuat data','error')}}
+
+// ===== LOGOUT =====
+document.getElementById('logoutBtn').addEventListener('click',async()=>{const u=getUserSession();if(u){try{await safeUpdateData(async d=>{const cu=d.users.find(x=>x.userId===u.userId);if(cu)cu.status='offline';return d})}catch(e){}}localStorage.removeItem('chess_user');window.location.href='index.html'});
+
+// ===== OFFLINE PLAY =====
+document.getElementById('playOfflineBtn').addEventListener('click',()=>{if(!checkSession())return;const u=getUserSession();if(!u)return;const s={difficulty:document.getElementById('difficultySelect').value,timerEnabled:document.getElementById('timerToggle').checked,timerMinutes:parseInt(document.getElementById('timerMinutes').value)||5,username:u.username,elo:u.elo,playerColor:document.getElementById('playerColorSelect').value};localStorage.setItem('game_settings',JSON.stringify(s));closeModal('offlineModal');window.location.href='arena.html'});
+
+// ===== INIT =====
+let ri;
+function startAutoRefresh(){if(ri)clearInterval(ri);ri=setInterval(()=>{if(document.getElementById('tabChallenges').classList.contains('active'))loadChallenges();if(document.getElementById('tabFriends').classList.contains('active'))loadFriendsData();if(document.getElementById('tabHistory').classList.contains('active'))loadHistory();if(document.getElementById('tabChat').classList.contains('active')){loadGlobalChat();loadFriendChat();loadChatCounts()}},5000)}
+
+console.log('🚀 Dashboard dengan Chat Global & Chat Teman per User (Seperti WhatsApp)');
+console.log('✅ Chat Teman: Pesan terpisah per percakapan, tidak perlu menunggu teman online');
+localStorage.removeItem('online_room');loadDashboard();
+setTimeout(()=>{loadFriendsData();loadLeaderboard();loadOnlineFriends();loadChallenges();loadHistory();loadGlobalChat();loadFriendChat();loadChatCounts();loadGlobalOnlinePlayers()},1000);
+startAutoRefresh();
+</script>
+</body>
+</html>
