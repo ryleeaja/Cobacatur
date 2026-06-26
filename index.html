@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Login · Catur Elite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0f1724, #1a2a3f);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: #1a2636;
+            padding: 2.5rem 2rem;
+            border-radius: 2.5rem;
+            border: 1px solid #3c5170;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.7);
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+        }
+        .login-container h1 {
+            color: #e8f0ff;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 0.3rem;
+        }
+        .login-container h1 .chess-icon {
+            color: #f5c542;
+        }
+        .login-container .sub {
+            color: #8aa3c9;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 1.8rem;
+        }
+        .login-container .sub i { color: #f5c542; }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 1.2rem;
+            position: relative;
+        }
+        .form-group label {
+            color: #b6cef0;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group label .required {
+            color: #ff6b6b;
+            margin-left: 3px;
+        }
+        .form-group label .label-icon {
+            margin-right: 6px;
+            color: #5a7394;
+        }
+
+        /* Input Wrapper - Style baru untuk username */
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #0b1422;
+            border-radius: 40px;
+            border: 2px solid #3b5270;
+            transition: all 0.3s ease;
+        }
+        .input-wrapper:hover {
+            border-color: #5a7394;
+        }
+        .input-wrapper:focus-within {
+            border-color: #7aa9ff;
+            box-shadow: 0 0 0 4px rgba(122, 169, 255, 0.15);
+        }
+        .input-wrapper.error {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.15);
+        }
+        .input-wrapper.error:focus-within {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.25);
+        }
+        .input-wrapper.success {
+            border-color: #7ae0a0;
+        }
+
+        /* Input Ikon */
+        .input-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            min-width: 44px;
+            color: #5a7394;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .input-wrapper:focus-within .input-icon {
+            color: #7aa9ff;
+        }
+        .input-wrapper.error .input-icon {
+            color: #ff6b6b;
+        }
+        .input-wrapper.success .input-icon {
+            color: #7ae0a0;
+        }
+
+        /* Input Field */
+        .input-wrapper input {
+            width: 100%;
+            padding: 0.75rem 0.75rem 0.75rem 0;
+            background: transparent;
+            border: none;
+            color: #e8f0ff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .input-wrapper input::placeholder {
+            color: #3b5270;
+            font-weight: 400;
+        }
+        .input-wrapper input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 30px #0b1422 inset !important;
+            -webkit-text-fill-color: #e8f0ff !important;
+        }
+
+        /* Toggle Password Button */
+        .toggle-password {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            min-width: 44px;
+            background: none;
+            border: none;
+            color: #5a7394;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px;
+            transition: all 0.2s ease;
+        }
+        .toggle-password:hover {
+            color: #b6cef0;
+        }
+        .toggle-password:active {
+            transform: scale(0.9);
+        }
+        .input-wrapper:focus-within .toggle-password {
+            color: #7aa9ff;
+        }
+
+        /* Hint / Validation Message */
+        .form-group .hint {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #5a7394;
+            font-size: 0.7rem;
+            margin-top: 5px;
+            padding-left: 4px;
+            min-height: 20px;
+            transition: all 0.3s ease;
+        }
+        .form-group .hint i { 
+            font-size: 0.65rem;
+            width: 14px;
+        }
+        .form-group .hint.valid { 
+            color: #7ae0a0; 
+        }
+        .form-group .hint.invalid { 
+            color: #ff6b6b; 
+        }
+
+        /* Username Character Counter */
+        .char-counter {
+            position: absolute;
+            right: 12px;
+            bottom: -18px;
+            font-size: 0.6rem;
+            color: #3b5270;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .char-counter.active {
+            color: #5a7394;
+        }
+        .char-counter.valid {
+            color: #7ae0a0;
+        }
+        .char-counter.invalid {
+            color: #ff6b6b;
+        }
+
+        /* Buttons */
+        .btn-login {
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 40px;
+            border: none;
+            background: linear-gradient(135deg, #2f5b8a, #1a3d66);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #5a83b5;
+            margin-top: 0.5rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: 0.5s;
+        }
+        .btn-login:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        .btn-login:hover:not(:disabled) { 
+            background: linear-gradient(135deg, #4273ae, #2a4d7a);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(47, 91, 138, 0.4);
+        }
+        .btn-login:active:not(:disabled) { 
+            transform: translateY(0px);
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-login .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .btn-login.loading .spinner {
+            display: inline-block;
+        }
+        .btn-login.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #3d6b4a, #2a5a3a);
+            border-color: #5da06b;
+        }
+        .btn-register:hover:not(:disabled) { 
+            background: linear-gradient(135deg, #4f9760, #3a7a4a);
+            box-shadow: 0 8px 25px rgba(61, 107, 74, 0.4);
+        }
+
+        /* Toggle Link */
+        .toggle-link {
+            color: #8aa3c9;
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .toggle-link span {
+            color: #7aa9ff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            position: relative;
+        }
+        .toggle-link span::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #7aa9ff;
+            transition: 0.3s;
+        }
+        .toggle-link span:hover::after {
+            width: 100%;
+        }
+        .toggle-link span:hover {
+            color: #9ac0ff;
+        }
+
+        /* Messages */
+        .error-msg {
+            color: #ff7a7a;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 0.5rem;
+            min-height: 1.2rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 107, 107, 0.08);
+            border: 1px solid rgba(255, 107, 107, 0.15);
+            display: none;
+        }
+        .error-msg.show {
+            display: block;
+        }
+        .error-msg.success {
+            color: #7ae0a0;
+            background: rgba(122, 224, 160, 0.08);
+            border-color: rgba(122, 224, 160, 0.15);
+        }
+        .success-msg {
+            color: #7ae0a0;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 0.5rem;
+            min-height: 1.2rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(122, 224, 160, 0.08);
+            border: 1px solid rgba(122, 224, 160, 0.15);
+            display: none;
+        }
+        .success-msg.show {
+            display: block;
+        }
+
+        /* Validation Rules */
+        .validation-rules {
+            background: #0b1422;
+            border-radius: 0.8rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid #2a405a;
+            margin-top: 0.5rem;
+        }
+        .validation-rules .rule {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #5a7394;
+            padding: 0.15rem 0;
+            transition: all 0.3s ease;
+        }
+        .validation-rules .rule i { 
+            width: 16px; 
+            font-size: 0.7rem;
+        }
+        .validation-rules .rule.valid { 
+            color: #7ae0a0; 
+        }
+        .validation-rules .rule.invalid { 
+            color: #ff6b6b; 
+        }
+        .validation-rules .rule.pending {
+            color: #5a7394;
+        }
+
+        /* Password Strength */
+        .password-strength {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+            padding: 0 4px;
+        }
+        .password-strength .bar {
+            flex: 1;
+            height: 4px;
+            border-radius: 3px;
+            background: #1a2840;
+            transition: all 0.4s ease;
+        }
+        .password-strength .bar.active.weak { 
+            background: linear-gradient(90deg, #ff6b6b, #ff8a8a);
+        }
+        .password-strength .bar.active.medium { 
+            background: linear-gradient(90deg, #f5c542, #f5d742);
+        }
+        .password-strength .bar.active.strong { 
+            background: linear-gradient(90deg, #7ae0a0, #5ace8a);
+        }
+
+        /* Info & Footer */
+        .elo-info {
+            background: #0b1422;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #2a405a;
+            margin-top: 0.8rem;
+            text-align: center;
+            color: #8aa3c9;
+            font-size: 0.75rem;
+        }
+        .elo-info span { 
+            color: #f5c542; 
+            font-weight: 700; 
+        }
+        .elo-info i {
+            color: #5a7394;
+            margin-right: 4px;
+        }
+
+        .footer {
+            margin-top: 1rem;
+            color: #3b5270;
+            font-size: 0.65rem;
+            text-align: center;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 38, 54, 0.92);
+            border-radius: 2.5rem;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 10;
+            backdrop-filter: blur(6px);
+        }
+        .loading-overlay.show {
+            display: flex;
+        }
+        .loading-overlay .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #f5c542;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .loading-overlay .loader-text {
+            color: #b6cef0;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .loading-overlay .loader-sub {
+            color: #5a7394;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 480px) {
+            .login-container { 
+                padding: 1.5rem; 
+                border-radius: 1.8rem;
+            }
+            .input-wrapper input { 
+                padding: 0.65rem 0.65rem 0.65rem 0;
+                font-size: 0.9rem;
+            }
+            .input-icon {
+                width: 38px;
+                min-width: 38px;
+                font-size: 0.9rem;
+            }
+            .toggle-password {
+                width: 38px;
+                min-width: 38px;
+                font-size: 1rem;
+            }
+            .login-container h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+        <div class="loader-text" id="loadingText">Memproses...</div>
+        <div class="loader-sub" id="loadingSub">Mohon tunggu sebentar</div>
+    </div>
+
+    <h1>♚ <span class="chess-icon">Catur Elite</span></h1>
+    <div class="sub"><i class="fas fa-chess-queen"></i> Masuk untuk bermain</div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+        <div class="form-group">
+            <label>
+                <i class="fas fa-user label-icon"></i> Username 
+                <span class="required">*</span>
+            </label>
+            <div class="input-wrapper" id="loginUsernameWrapper">
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <input type="text" id="loginUsername" placeholder="Masukkan username" autocomplete="username" />
+            </div>
+            <span class="hint" id="loginUsernameHint">
+                <i class="fas fa-info-circle"></i> Minimal 5 karakter (huruf & angka)
+            </span>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <i class="fas fa-lock label-icon"></i> Password 
+                <span class="required">*</span>
+            </label>
+            <div class="input-wrapper" id="loginPasswordWrapper">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" />
+                <button class="toggle-password" type="button" onclick="togglePasswordVisibility('loginPassword', this)">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <span class="hint" id="loginPasswordHint">
+                <i class="fas fa-info-circle"></i> Minimal 6 karakter (huruf & angka)
+            </span>
+        </div>
+
+        <button class="btn-login" id="loginBtn">
+            <span class="spinner"></span>
+            <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Masuk</span>
+        </button>
+
+        <div class="toggle-link">Belum punya akun? <span id="showRegister">Daftar sekarang</span></div>
+        <div id="loginError" class="error-msg"></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none;">
+        <div class="form-group">
+            <label>
+                <i class="fas fa-user label-icon"></i> Username 
+                <span class="required">*</span>
+            </label>
+            <div class="input-wrapper" id="registerUsernameWrapper">
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <input type="text" id="registerUsername" placeholder="Buat username" autocomplete="off" />
+            </div>
+            <span class="hint" id="registerUsernameHint">
+                <i class="fas fa-info-circle"></i> Minimal 5 karakter (huruf & angka)
+            </span>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <i class="fas fa-lock label-icon"></i> Password 
+                <span class="required">*</span>
+            </label>
+            <div class="input-wrapper" id="registerPasswordWrapper">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <input type="password" id="registerPassword" placeholder="Buat password" autocomplete="new-password" />
+                <button class="toggle-password" type="button" onclick="togglePasswordVisibility('registerPassword', this)">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <span class="hint" id="registerPasswordHint">
+                <i class="fas fa-info-circle"></i> Minimal 6 karakter (huruf & angka)
+            </span>
+            <div class="password-strength" id="passwordStrength">
+                <div class="bar" id="strengthBar1"></div>
+                <div class="bar" id="strengthBar2"></div>
+                <div class="bar" id="strengthBar3"></div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <i class="fas fa-check-circle label-icon"></i> Konfirmasi Password 
+                <span class="required">*</span>
+            </label>
+            <div class="input-wrapper" id="registerConfirmWrapper">
+                <div class="input-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <input type="password" id="registerConfirm" placeholder="Ulangi password" autocomplete="new-password" />
+                <button class="toggle-password" type="button" onclick="togglePasswordVisibility('registerConfirm', this)">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <span class="hint" id="registerConfirmHint">
+                <i class="fas fa-info-circle"></i> Password harus sama
+            </span>
+        </div>
+        
+        <div class="validation-rules" id="validationRules">
+            <div class="rule pending" id="ruleLength"><i class="fas fa-circle"></i> Minimal 5 karakter</div>
+            <div class="rule pending" id="ruleAlphaNum"><i class="fas fa-circle"></i> Hanya huruf dan angka</div>
+            <div class="rule pending" id="ruleNoSpace"><i class="fas fa-circle"></i> Tanpa spasi</div>
+            <div class="rule pending" id="rulePasswordLength"><i class="fas fa-circle"></i> Password minimal 6 karakter</div>
+            <div class="rule pending" id="rulePasswordComplex"><i class="fas fa-circle"></i> Password mengandung huruf dan angka</div>
+            <div class="rule pending" id="rulePasswordMatch"><i class="fas fa-circle"></i> Password sama dengan konfirmasi</div>
+        </div>
+
+        <button class="btn-login btn-register" id="registerBtn">
+            <span class="spinner"></span>
+            <span class="btn-text"><i class="fas fa-user-plus"></i> Daftar</span>
+        </button>
+
+        <div class="toggle-link">Sudah punya akun? <span id="showLogin">Masuk di sini</span></div>
+        <div id="registerError" class="error-msg"></div>
+        <div id="registerSuccess" class="success-msg"></div>
+    </div>
+
+    <div class="elo-info">
+        <i class="fas fa-info-circle"></i> ELO awal: <span>100</span> · Reward: Mudah +10/-5, Sedang +25/-10, Sulit +45/-20
+    </div>
+    <div class="footer">Data disimpan di JSONBin.io</div>
+</div>
+
+<script>
+    // ===== KONFIGURASI JSONBIN.IO =====
+    const CONFIG = {
+        BIN_ID: '6a3cd052da38895dfefbb5d5',
+        API_KEY: '$2a$10$cd1IrJqQ3YgBdhLSJO0IHuCNdln2PYc0qoLrnVN9waRlmHU3t7MKK',
+        BASE_URL: 'https://api.jsonbin.io/v3/b'
+    };
+
+    // ===== FUNGSI JSONBIN =====
+    async function getData() {
+        try {
+            const response = await fetch(`${CONFIG.BASE_URL}/${CONFIG.BIN_ID}`, {
+                headers: { 'X-Master-Key': CONFIG.API_KEY }
+            });
+            if (!response.ok) throw new Error('Gagal mengambil data');
+            const data = await response.json();
+            return data.record || { users: [], rooms: [], matchmaking: [] };
+        } catch (error) {
+            console.error('Error getData:', error);
+            return { users: [], rooms: [], matchmaking: [] };
+        }
+    }
+
+    async function updateData(data) {
+        try {
+            const response = await fetch(`${CONFIG.BASE_URL}/${CONFIG.BIN_ID}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': CONFIG.API_KEY
+                },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) throw new Error('Gagal menyimpan data');
+            return await response.json();
+        } catch (error) {
+            console.error('Error updateData:', error);
+            throw error;
+        }
+    }
+
+    // ===== GENERATE ID =====
+    function generateUserId() {
+        return String(Math.floor(10000000 + Math.random() * 90000000));
+    }
+
+    // ===== VALIDASI =====
+    function hasLettersAndNumbers(str) {
+        return /[a-zA-Z]/.test(str) && /[0-9]/.test(str);
+    }
+
+    function isValidUsername(username) {
+        return /^[a-zA-Z0-9]{5,}$/.test(username);
+    }
+
+    function isValidPassword(password) {
+        return /^[a-zA-Z0-9]{6,}$/.test(password) && hasLettersAndNumbers(password);
+    }
+
+    function getUsernameErrors(username) {
+        const errors = [];
+        if (username.length < 5) errors.push('Minimal 5 karakter');
+        if (!/^[a-zA-Z0-9]+$/.test(username)) errors.push('Hanya huruf dan angka');
+        if (/\s/.test(username)) errors.push('Tidak boleh ada spasi');
+        return errors;
+    }
+
+    function getPasswordErrors(password) {
+        const errors = [];
+        if (password.length < 6) errors.push('Minimal 6 karakter');
+        if (!/^[a-zA-Z0-9]+$/.test(password)) errors.push('Hanya huruf dan angka');
+        if (/\s/.test(password)) errors.push('Tidak boleh ada spasi');
+        if (!hasLettersAndNumbers(password)) errors.push('Harus mengandung huruf dan angka');
+        return errors;
+    }
+
+    // ===== TOGGLE PASSWORD =====
+    function togglePasswordVisibility(inputId, button) {
+        const input = document.getElementById(inputId);
+        const icon = button.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    // ===== PASSWORD STRENGTH =====
+    function updatePasswordStrength(password) {
+        const bar1 = document.getElementById('strengthBar1');
+        const bar2 = document.getElementById('strengthBar2');
+        const bar3 = document.getElementById('strengthBar3');
+        
+        [bar1, bar2, bar3].forEach(bar => {
+            bar.className = 'bar';
+        });
+        
+        if (password.length === 0) return;
+        
+        let strength = 0;
+        if (password.length >= 6) strength++;
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (password.length >= 10) strength++;
+        
+        strength = Math.min(strength, 3);
+        
+        const bars = [bar1, bar2, bar3];
+        const classes = ['weak', 'medium', 'strong'];
+        
+        for (let i = 0; i < bars.length; i++) {
+            if (i < strength) {
+                bars[i].className = `bar active ${classes[i]}`;
+            }
+        }
+    }
+
+    // ===== UPDATE VALIDATION UI =====
+    function updateUsernameValidation(inputId, hintId, wrapperId) {
+        const input = document.getElementById(inputId);
+        const hint = document.getElementById(hintId);
+        const wrapper = document.getElementById(wrapperId);
+        const value = input.value.trim();
+        
+        if (value === '') {
+            hint.className = 'hint';
+            hint.innerHTML = `<i class="fas fa-info-circle"></i> Minimal 5 karakter (huruf & angka)`;
+            wrapper.className = 'input-wrapper';
+            return false;
+        }
+
+        const isValid = isValidUsername(value);
+        if (isValid) {
+            hint.className = 'hint valid';
+            hint.innerHTML = `<i class="fas fa-check-circle"></i> Username valid`;
+            wrapper.className = 'input-wrapper success';
+        } else {
+            hint.className = 'hint invalid';
+            const errors = getUsernameErrors(value);
+            hint.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errors.join(', ')}`;
+            wrapper.className = 'input-wrapper error';
+        }
+        return isValid;
+    }
+
+    function updatePasswordValidation(inputId, hintId, wrapperId) {
+        const input = document.getElementById(inputId);
+        const hint = document.getElementById(hintId);
+        const wrapper = document.getElementById(wrapperId);
+        const value = input.value.trim();
+        
+        if (value === '') {
+            hint.className = 'hint';
+            hint.innerHTML = `<i class="fas fa-info-circle"></i> Minimal 6 karakter (huruf & angka)`;
+            wrapper.className = 'input-wrapper';
+            updatePasswordStrength(value);
+            return false;
+        }
+
+        const isValid = isValidPassword(value);
+        updatePasswordStrength(value);
+        
+        if (isValid) {
+            hint.className = 'hint valid';
+            hint.innerHTML = `<i class="fas fa-check-circle"></i> Password valid (huruf & angka)`;
+            wrapper.className = 'input-wrapper success';
+        } else {
+            hint.className = 'hint invalid';
+            const errors = getPasswordErrors(value);
+            hint.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errors.join(', ')}`;
+            wrapper.className = 'input-wrapper error';
+        }
+        return isValid;
+    }
+
+    function updateConfirmValidation() {
+        const password = document.getElementById('registerPassword').value.trim();
+        const confirm = document.getElementById('registerConfirm').value.trim();
+        const hint = document.getElementById('registerConfirmHint');
+        const wrapper = document.getElementById('registerConfirmWrapper');
+        
+        if (confirm === '') {
+            hint.className = 'hint';
+            hint.innerHTML = `<i class="fas fa-info-circle"></i> Password harus sama`;
+            wrapper.className = 'input-wrapper';
+            return false;
+        }
+
+        if (password === confirm) {
+            hint.className = 'hint valid';
+            hint.innerHTML = `<i class="fas fa-check-circle"></i> Password cocok`;
+            wrapper.className = 'input-wrapper success';
+            return true;
+        } else {
+            hint.className = 'hint invalid';
+            hint.innerHTML = `<i class="fas fa-exclamation-circle"></i> Password tidak sama`;
+            wrapper.className = 'input-wrapper error';
+            return false;
+        }
+    }
+
+    function updateValidationRules() {
+        const username = document.getElementById('registerUsername').value.trim();
+        const password = document.getElementById('registerPassword').value.trim();
+        const confirm = document.getElementById('registerConfirm').value.trim();
+
+        const rules = {
+            ruleLength: username.length >= 5,
+            ruleAlphaNum: /^[a-zA-Z0-9]+$/.test(username) || username === '',
+            ruleNoSpace: !/\s/.test(username) || username === '',
+            rulePasswordLength: password.length >= 6,
+            rulePasswordComplex: password !== '' && /[a-zA-Z]/.test(password) && /[0-9]/.test(password),
+            rulePasswordMatch: password === confirm && password !== ''
+        };
+
+        Object.keys(rules).forEach(ruleId => {
+            const el = document.getElementById(ruleId);
+            const isValid = rules[ruleId];
+            if (isValid) {
+                el.className = 'rule valid';
+                el.innerHTML = el.innerHTML.replace('fa-circle', 'fa-check-circle');
+            } else {
+                el.className = 'rule invalid';
+                el.innerHTML = el.innerHTML.replace('fa-check-circle', 'fa-circle');
+            }
+        });
+    }
+
+    // ===== LOADING =====
+    function showLoading(text = 'Memproses...', sub = 'Mohon tunggu sebentar') {
+        const overlay = document.getElementById('loadingOverlay');
+        document.getElementById('loadingText').textContent = text;
+        document.getElementById('loadingSub').textContent = sub;
+        overlay.classList.add('show');
+    }
+
+    function hideLoading() {
+        document.getElementById('loadingOverlay').classList.remove('show');
+    }
+
+    function setButtonLoading(btn, loading) {
+        if (loading) {
+            btn.classList.add('loading');
+            btn.disabled = true;
+        } else {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+    }
+
+    // ===== DOM REFS =====
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const loginUsername = document.getElementById('loginUsername');
+    const loginPassword = document.getElementById('loginPassword');
+    const registerUsername = document.getElementById('registerUsername');
+    const registerPassword = document.getElementById('registerPassword');
+    const registerConfirm = document.getElementById('registerConfirm');
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const showRegister = document.getElementById('showRegister');
+    const showLogin = document.getElementById('showLogin');
+    const loginError = document.getElementById('loginError');
+    const registerError = document.getElementById('registerError');
+    const registerSuccess = document.getElementById('registerSuccess');
+
+    // ===== TOGGLE FORM =====
+    function showLoginForm() {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        loginError.className = 'error-msg';
+        loginError.textContent = '';
+        registerError.className = 'error-msg';
+        registerError.textContent = '';
+        registerSuccess.className = 'success-msg';
+        registerSuccess.textContent = '';
+        hideLoading();
+    }
+    
+    function showRegisterForm() {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        loginError.className = 'error-msg';
+        loginError.textContent = '';
+        registerError.className = 'error-msg';
+        registerError.textContent = '';
+        registerSuccess.className = 'success-msg';
+        registerSuccess.textContent = '';
+        hideLoading();
+        document.querySelectorAll('#registerForm .hint').forEach(el => {
+            el.className = 'hint';
+        });
+        document.querySelectorAll('#registerForm .input-wrapper').forEach(el => {
+            el.className = 'input-wrapper';
+        });
+        updateValidationRules();
+    }
+
+    showRegister.addEventListener('click', showRegisterForm);
+    showLogin.addEventListener('click', showLoginForm);
+
+    // ===== LOGIN VALIDATION =====
+    loginUsername.addEventListener('input', () => {
+        updateUsernameValidation('loginUsername', 'loginUsernameHint', 'loginUsernameWrapper');
+    });
+
+    loginPassword.addEventListener('input', () => {
+        updatePasswordValidation('loginPassword', 'loginPasswordHint', 'loginPasswordWrapper');
+    });
+
+    // ===== REGISTER VALIDATION =====
+    registerUsername.addEventListener('input', () => {
+        updateUsernameValidation('registerUsername', 'registerUsernameHint', 'registerUsernameWrapper');
+        updateValidationRules();
+    });
+
+    registerPassword.addEventListener('input', () => {
+        updatePasswordValidation('registerPassword', 'registerPasswordHint', 'registerPasswordWrapper');
+        updateValidationRules();
+        if (registerConfirm.value.trim() !== '') {
+            updateConfirmValidation();
+        }
+    });
+
+    registerConfirm.addEventListener('input', () => {
+        updateConfirmValidation();
+        updateValidationRules();
+    });
+
+    // ===== LOGIN =====
+    loginBtn.addEventListener('click', async () => {
+        const username = loginUsername.value.trim();
+        const password = loginPassword.value.trim();
+
+        loginError.className = 'error-msg';
+        loginError.textContent = '';
+
+        if (!username) {
+            loginError.textContent = '⚠️ Username harus diisi';
+            loginError.className = 'error-msg show';
+            loginUsername.focus();
+            return;
+        }
+        if (!isValidUsername(username)) {
+            loginError.textContent = '⚠️ Username minimal 5 karakter (huruf & angka)';
+            loginError.className = 'error-msg show';
+            loginUsername.focus();
+            return;
+        }
+        if (!password) {
+            loginError.textContent = '⚠️ Password harus diisi';
+            loginError.className = 'error-msg show';
+            loginPassword.focus();
+            return;
+        }
+        if (!isValidPassword(password)) {
+            loginError.textContent = '⚠️ Password minimal 6 karakter (huruf & angka)';
+            loginError.className = 'error-msg show';
+            loginPassword.focus();
+            return;
+        }
+
+        setButtonLoading(loginBtn, true);
+        showLoading('Login...', 'Memverifikasi akun Anda');
+
+        try {
+            const data = await getData();
+            const user = data.users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                user.status = 'online';
+                await updateData(data);
+                
+                localStorage.setItem('chess_user', JSON.stringify({
+                    userId: user.userId,
+                    username: user.username,
+                    elo: user.elo || 100,
+                    rank: user.rank || 'Pemula'
+                }));
+                
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 300);
+            } else {
+                hideLoading();
+                setButtonLoading(loginBtn, false);
+                loginError.textContent = '❌ Username atau password salah';
+                loginError.className = 'error-msg show';
+                loginPassword.value = '';
+                loginPassword.focus();
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            hideLoading();
+            setButtonLoading(loginBtn, false);
+            loginError.textContent = '❌ Gagal terhubung ke server. Cek koneksi internet.';
+            loginError.className = 'error-msg show';
+        }
+    });
+
+    // ===== REGISTER =====
+    registerBtn.addEventListener('click', async () => {
+        const username = registerUsername.value.trim();
+        const password = registerPassword.value.trim();
+        const confirm = registerConfirm.value.trim();
+
+        registerError.className = 'error-msg';
+        registerError.textContent = '';
+        registerSuccess.className = 'success-msg';
+        registerSuccess.textContent = '';
+
+        if (!username) {
+            registerError.textContent = '⚠️ Username harus diisi';
+            registerError.className = 'error-msg show';
+            registerUsername.focus();
+            return;
+        }
+        if (!isValidUsername(username)) {
+            const errors = getUsernameErrors(username);
+            registerError.textContent = `⚠️ Username: ${errors.join(', ')}`;
+            registerError.className = 'error-msg show';
+            registerUsername.focus();
+            return;
+        }
+        if (!password) {
+            registerError.textContent = '⚠️ Password harus diisi';
+            registerError.className = 'error-msg show';
+            registerPassword.focus();
+            return;
+        }
+        if (!isValidPassword(password)) {
+            const errors = getPasswordErrors(password);
+            registerError.textContent = `⚠️ Password: ${errors.join(', ')}`;
+            registerError.className = 'error-msg show';
+            registerPassword.focus();
+            return;
+        }
+        if (!confirm) {
+            registerError.textContent = '⚠️ Konfirmasi password harus diisi';
+            registerError.className = 'error-msg show';
+            registerConfirm.focus();
+            return;
+        }
+        if (password !== confirm) {
+            registerError.textContent = '⚠️ Password tidak cocok dengan konfirmasi';
+            registerError.className = 'error-msg show';
+            registerConfirm.focus();
+            return;
+        }
+
+        setButtonLoading(registerBtn, true);
+        showLoading('Mendaftar...', 'Membuat akun baru Anda');
+
+        try {
+            const data = await getData();
+
+            if (data.users.find(u => u.username === username)) {
+                hideLoading();
+                setButtonLoading(registerBtn, false);
+                registerError.textContent = '❌ Username sudah terdaftar';
+                registerError.className = 'error-msg show';
+                registerUsername.focus();
+                return;
+            }
+
+            let userId;
+            let isUnique = false;
+            while (!isUnique) {
+                userId = generateUserId();
+                if (!data.users.find(u => u.userId === userId)) {
+                    isUnique = true;
+                }
+            }
+
+            const newUser = {
+                userId: userId,
+                username: username,
+                password: password,
+                elo: 100,
+                rank: 'Pemula',
+                gamesPlayed: 0,
+                gamesWon: 0,
+                totalAccuracy: 0,
+                totalSpeed: 0,
+                gamesWithStats: 0,
+                currentStreak: 0,
+                status: 'offline',
+                friends: [],
+                friendRequests: [],
+                sentRequests: [],
+                challenges: []
+            };
+
+            data.users.push(newUser);
+            await updateData(data);
+
+            hideLoading();
+            setButtonLoading(registerBtn, false);
+
+            registerSuccess.textContent = `✅ Akun berhasil dibuat! ID: ${userId}`;
+            registerSuccess.className = 'success-msg show';
+            
+            registerUsername.value = '';
+            registerPassword.value = '';
+            registerConfirm.value = '';
+
+            document.querySelectorAll('#registerForm .hint').forEach(el => {
+                el.className = 'hint';
+            });
+            document.querySelectorAll('#registerForm .input-wrapper').forEach(el => {
+                el.className = 'input-wrapper';
+            });
+            updateValidationRules();
+
+            setTimeout(() => {
+                showLoginForm();
+                loginUsername.value = username;
+                loginPassword.value = '';
+                registerSuccess.className = 'success-msg';
+                registerSuccess.textContent = '';
+                loginError.textContent = '✅ Pendaftaran berhasil! Silakan login.';
+                loginError.className = 'error-msg show success';
+                setTimeout(() => {
+                    loginError.className = 'error-msg';
+                    loginError.textContent = '';
+                }, 3000);
+            }, 1500);
+
+        } catch (error) {
+            console.error('Register error:', error);
+            hideLoading();
+            setButtonLoading(registerBtn, false);
+            registerError.textContent = '❌ Gagal menyimpan data. Coba lagi.';
+            registerError.className = 'error-msg show';
+        }
+    });
+
+    // ===== ENTER KEY =====
+    loginPassword.addEventListener('keydown', (e) => { 
+        if (e.key === 'Enter' && !loginBtn.disabled) {
+            e.preventDefault();
+            loginBtn.click();
+        }
+    });
+    
+    registerConfirm.addEventListener('keydown', (e) => { 
+        if (e.key === 'Enter' && !registerBtn.disabled) {
+            e.preventDefault();
+            registerBtn.click();
+        }
+    });
+
+    // ===== CEK SESSION =====
+    const sessionData = localStorage.getItem('chess_user');
+    if (sessionData) {
+        try {
+            const parsed = JSON.parse(sessionData);
+            if (parsed && parsed.username && parsed.userId) {
+                window.location.href = 'dashboard.html';
+            } else {
+                localStorage.removeItem('chess_user');
+            }
+        } catch (e) {
+            localStorage.removeItem('chess_user');
+        }
+    }
+</script>
+</body>
+</html>
