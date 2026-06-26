@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Profil · Catur Elite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif}
+        body{min-height:100vh;background:#0a111f;display:flex;justify-content:center;align-items:center;padding:16px}
+        .profile-container{max-width:500px;width:100%;background:#141e30;border-radius:2.5rem;padding:1.8rem;border:1px solid #2a3f5a;box-shadow:0 30px 60px rgba(0,0,0,0.8)}
+
+        .back-btn{background:transparent;border:none;color:#8aa3c9;font-size:0.9rem;cursor:pointer;margin-bottom:1rem;transition:0.2s;display:flex;align-items:center;gap:8px}
+        .back-btn:hover{color:#e8f0ff}
+
+        .profile-header{text-align:center;margin-bottom:1.5rem}
+        .profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#2f5b8a,#1a3d66);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2rem;color:#e8f0ff;border:3px solid #4a8ad4;margin:0 auto 0.8rem}
+        .profile-name{color:#e8f0ff;font-size:1.5rem;font-weight:700}
+        .profile-id{color:#5a7394;font-size:0.75rem;background:#0a111f;padding:0.15rem 0.8rem;border-radius:30px;border:1px solid #2a405a;display:inline-block;margin-top:4px;cursor:pointer;transition:0.2s}
+        .profile-id:hover{border-color:#7aa9ff;color:#b6cef0}
+        .profile-rank{display:inline-block;padding:0.15rem 1rem;border-radius:30px;font-weight:600;font-size:0.8rem;margin-top:6px}
+        .profile-rank.grandmaster{background:#f5c542;color:#0a111f}
+        .profile-rank.master{background:#6b9fff;color:#fff}
+        .profile-rank.ahli{background:#7ae0a0;color:#0a111f}
+        .profile-rank.menengah{background:#c97ae0;color:#fff}
+        .profile-rank.pemula{background:#5a7394;color:#fff}
+        .profile-status{font-size:0.7rem;margin-top:4px}
+        .profile-status.online{color:#51cf66}
+        .profile-status.offline{color:#5a7394}
+
+        .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin:1.2rem 0}
+        .stat-card{background:#0f1a2b;padding:0.8rem;border-radius:1.2rem;border:1px solid #2a405a;text-align:center}
+        .stat-card .label{color:#8aa3c9;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.5px}
+        .stat-card .value{color:#e8f0ff;font-size:1.3rem;font-weight:700;margin-top:4px}
+        .stat-card .value.gold{color:#f5c542}
+        .stat-card .value.green{color:#7ae0a0}
+        .stat-card .value.blue{color:#6b9fff}
+        .stat-card .value.purple{color:#c97ae0}
+
+        .stats-advanced{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1.2rem}
+        .stat-advanced{background:#0f1a2b;padding:0.6rem 0.8rem;border-radius:1.2rem;border:1px solid #2a405a;text-align:center}
+        .stat-advanced .label{color:#8aa3c9;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.5px}
+        .stat-advanced .value{font-size:1.1rem;font-weight:700;margin-top:2px}
+        .stat-advanced .value.gold{color:#f5c542}
+        .stat-advanced .value.green{color:#7ae0a0}
+        .stat-advanced .value.blue{color:#6b9fff}
+        .stat-advanced .value.purple{color:#c97ae0}
+        .stat-advanced .sub{font-size:0.6rem;color:#5a7394;margin-top:2px}
+        .progress-bar{width:100%;height:4px;background:#0a111f;border-radius:10px;margin-top:4px;overflow:hidden}
+        .progress-bar .fill{height:100%;border-radius:10px;transition:width .8s;background:linear-gradient(90deg,#7ae0a0,#f5c542)}
+
+        .recent-games{background:#0f1a2b;border-radius:1.2rem;padding:0.8rem 1rem;border:1px solid #2a405a;margin-top:0.8rem}
+        .recent-games h3{color:#b6cef0;font-size:0.8rem;margin-bottom:0.5rem}
+        .recent-games h3 i{color:#f5c542}
+        .history-game-item{background:#0a111f;padding:0.4rem 0.6rem;border-radius:0.8rem;border:1px solid #1a2840;display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;font-size:0.75rem;color:#b6cef0}
+        .history-game-item:last-child{margin-bottom:0}
+        .history-game-item .result{font-weight:700}
+        .history-game-item .result.win{color:#7ae0a0}
+        .history-game-item .result.lose{color:#ff6b6b}
+        .history-game-item .result.draw{color:#f5c542}
+        .history-game-item .opponent{color:#8aa3c9}
+        .history-game-item .date{color:#5a7394;font-size:0.6rem}
+        .history-game-item .elo-change{font-weight:600}
+        .history-game-item .elo-change.positive{color:#7ae0a0}
+        .history-game-item .elo-change.negative{color:#ff6b6b}
+
+        .empty-state{text-align:center;color:#5a7394;padding:1rem}
+        .empty-state i{font-size:1.5rem;margin-bottom:0.3rem;opacity:0.5}
+
+        .btn-action{background:#2f5b8a;border:none;color:#fff;padding:0.5rem 1.5rem;border-radius:40px;cursor:pointer;font-weight:600;border:1px solid #5a83b5;transition:0.2s;width:100%;font-size:0.9rem}
+        .btn-action:hover{background:#4273ae}
+        .btn-action.green{background:#3d7a4a;border-color:#5da06b}
+        .btn-action.green:hover{background:#4f9760}
+        .btn-action:disabled{opacity:0.5;cursor:not-allowed}
+        .btn-action.danger{background:#7a4a4a;border-color:#a05a5a}
+        .btn-action.danger:hover{background:#8f5555}
+
+        .friend-actions{display:flex;gap:0.5rem;margin-top:0.8rem}
+        .friend-actions .btn-action{flex:1}
+
+        .loading-text{color:#b6cef0;text-align:center;padding:1rem;font-size:0.9rem}
+
+        .toast{position:fixed;bottom:16px;right:16px;padding:0.6rem 1.2rem;border-radius:1rem;color:#fff;font-weight:600;z-index:9999;max-width:320px;font-size:0.85rem;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
+        .toast.success{background:#3d7a4a}
+        .toast.error{background:#7a4a4a}
+        .toast.info{background:#2f5b8a}
+
+        @media(max-width:600px){
+            .profile-container{padding:1rem}
+            .stats-grid{grid-template-columns:1fr}
+            .stats-advanced{grid-template-columns:1fr}
+            .profile-avatar{width:60px;height:60px;font-size:1.5rem}
+            .profile-name{font-size:1.2rem}
+        }
+    </style>
+</head>
+<body>
+<div class="profile-container" id="profileContainer">
+    <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i> Kembali</button>
+
+    <div id="profileContent">
+        <div class="loading-text"><i class="fas fa-spinner fa-spin"></i> Memuat profil...</div>
+    </div>
+</div>
+
+<script>
+// ===== KONFIGURASI =====
+const CONFIG = {
+    BIN_ID: '6a3cd052da38895dfefbb5d5',
+    API_KEY: '$2a$10$cd1IrJqQ3YgBdhLSJO0IHuCNdln2PYc0qoLrnVN9waRlmHU3t7MKK',
+    BASE_URL: 'https://api.jsonbin.io/v3/b'
+};
+
+// ===== FUNGSI JSONBIN =====
+async function getData(){
+    try{
+        const r=await fetch(`${CONFIG.BASE_URL}/${CONFIG.BIN_ID}`,{
+            headers:{'X-Master-Key':CONFIG.API_KEY}
+        });
+        if(!r.ok) throw new Error('Gagal');
+        const d=await r.json();
+        return d.record||{users:[],rooms:[],matchmaking:[],gameHistory:[]};
+    }catch(e){
+        return {users:[],rooms:[],matchmaking:[],gameHistory:[]};
+    }
+}
+
+async function updateData(d){
+    try{
+        const r=await fetch(`${CONFIG.BASE_URL}/${CONFIG.BIN_ID}`,{
+            method:'PUT',
+            headers:{'Content-Type':'application/json','X-Master-Key':CONFIG.API_KEY},
+            body:JSON.stringify(d)
+        });
+        if(!r.ok) throw new Error('Gagal');
+        return await r.json();
+    }catch(e){throw e}
+}
+
+async function safeUpdateData(fn){
+    const d=await getData();
+    const u=await fn(d);
+    return await updateData(u);
+}
+
+// ===== TOAST =====
+function showToast(m,t='info'){
+    const e=document.getElementById('toast');
+    if(e) e.remove();
+    const a=document.createElement('div');
+    a.id='toast';
+    a.className=`toast ${t}`;
+    a.textContent=m;
+    document.body.appendChild(a);
+    setTimeout(()=>a.remove(),3000);
+}
+
+// ===== SESSION =====
+function getUserSession(){
+    const d=localStorage.getItem('chess_user');
+    if(!d) return null;
+    try{
+        const p=JSON.parse(d);
+        if(p&&p.username&&p.userId) return p;
+        return null;
+    }catch(e){return null}
+}
+
+function getRank(e){
+    if(e>=2000) return {label:'Grandmaster',class:'grandmaster'};
+    if(e>=1700) return {label:'Master',class:'master'};
+    if(e>=1400) return {label:'Ahli',class:'ahli'};
+    if(e>=1200) return {label:'Menengah',class:'menengah'};
+    return {label:'Pemula',class:'pemula'};
+}
+
+// ===== AMBIL USER ID DARI URL =====
+function getUserIdFromUrl(){
+    const params = new URLSearchParams(window.location.search);
+    return params.get('id');
+}
+
+// ===== BACK =====
+function goBack(){
+    if(document.referrer && !document.referrer.includes('profil.html')){
+        window.location.href = document.referrer;
+    } else {
+        window.location.href = 'dashboard.html';
+    }
+}
+
+// ===== KIRIM TANTANGAN =====
+async function sendChallenge(targetId){
+    const u = getUserSession();
+    if(!u){
+        showToast('❌ Silakan login dulu','error');
+        return;
+    }
+    try{
+        const d = await getData();
+        const target = d.users.find(x=>x.userId===targetId);
+        if(!target){
+            showToast('❌ Pemain tidak ditemukan','error');
+            return;
+        }
+        if(target.status !== 'online'){
+            showToast('❌ Pemain sedang offline','error');
+            return;
+        }
+        // Cek apakah sedang dalam permainan
+        if(d.rooms && d.rooms.find(r=>(r.hostId===targetId||r.player2Id===targetId)&&(r.status==='waiting'||r.status==='playing'))){
+            showToast('❌ Pemain sedang bermain','error');
+            return;
+        }
+        // Buat room challenge
+        const roomId = String(Math.floor(10000000+Math.random()*90000000));
+        const room = {
+            roomId: roomId,
+            hostId: u.userId,
+            hostName: u.username,
+            player2Id: targetId,
+            player2Name: target.username,
+            status: 'waiting',
+            board: null,
+            currentTurn: 'w',
+            castling: {w:{kingSide:true,queenSide:true},b:{kingSide:true,queenSide:true}},
+            enPassantTarget: null,
+            lastMove: null,
+            createdAt: Date.now(),
+            challenge: true,
+            timerEnabled: true,
+            timerMinutes: 5,
+            gameMoves: [],
+            moveTimestamps: [],
+            timeWhite: 300,
+            timeBlack: 300,
+            activeTimer: 'w'
+        };
+        await safeUpdateData(async d=>{
+            if(!d.rooms) d.rooms=[];
+            d.rooms.push(room);
+            const tu = d.users.find(x=>x.userId===targetId);
+            if(tu){
+                if(!tu.challenges) tu.challenges=[];
+                tu.challenges.push({
+                    roomId: roomId,
+                    fromId: u.userId,
+                    fromName: u.username,
+                    timerEnabled: true,
+                    timerMinutes: 5,
+                    createdAt: Date.now()
+                });
+            }
+            return d;
+        });
+        showToast(`✅ Tantangan ke ${target.username}!`,'success');
+        localStorage.setItem('online_room', JSON.stringify({roomId:roomId, isHost:true}));
+        setTimeout(()=>window.location.href='arena-online.html', 500);
+    }catch(e){
+        showToast('❌ Gagal mengirim tantangan','error');
+    }
+}
+
+// ===== TAMBAH TEMAN =====
+async function addFriend(targetId){
+    const u = getUserSession();
+    if(!u){
+        showToast('❌ Silakan login dulu','error');
+        return;
+    }
+    if(u.userId === targetId){
+        showToast('⚠️ Ini profil Anda sendiri','info');
+        return;
+    }
+    try{
+        await safeUpdateData(async d=>{
+            const cu = d.users.find(x=>x.userId===u.userId);
+            const t = d.users.find(x=>x.userId===targetId);
+            if(cu && t){
+                // Kirim permintaan ke target
+                if(!t.friendRequests) t.friendRequests=[];
+                if(!t.friendRequests.includes(cu.userId)) t.friendRequests.push(cu.userId);
+                
+                // Catat permintaan yang dikirim
+                if(!cu.sentRequests) cu.sentRequests=[];
+                if(!cu.sentRequests.includes(targetId)) cu.sentRequests.push(targetId);
+            }
+            return d;
+        });
+        showToast('✅ Permintaan teman dikirim!','success');
+        loadProfile();
+    }catch(e){
+        showToast('❌ Gagal mengirim permintaan','error');
+    }
+}
+
+// ===== HAPUS TEMAN =====
+async function removeFriend(targetId){
+    if(!confirm('Yakin hapus teman ini?')) return;
+    const u = getUserSession();
+    if(!u) return;
+    try{
+        await safeUpdateData(async d=>{
+            const cu = d.users.find(x=>x.userId===u.userId);
+            const t = d.users.find(x=>x.userId===targetId);
+            if(cu && t){
+                cu.friends = (cu.friends||[]).filter(id=>id!==targetId);
+                t.friends = (t.friends||[]).filter(id=>id!==cu.userId);
+            }
+            return d;
+        });
+        showToast('🗑️ Teman dihapus','info');
+        loadProfile();
+    }catch(e){
+        showToast('❌ Gagal menghapus','error');
+    }
+}
+
+// ===== TERIMA PERMINTAAN TEMAN =====
+async function acceptFriendRequest(senderId){
+    const u = getUserSession();
+    if(!u) return;
+    try{
+        await safeUpdateData(async d=>{
+            const cu = d.users.find(x=>x.userId===u.userId);
+            const s = d.users.find(x=>x.userId===senderId);
+            if(!cu||!s) return d;
+            
+            // Hapus dari daftar permintaan
+            cu.friendRequests = (cu.friendRequests||[]).filter(id=>id!==senderId);
+            
+            // Tambahkan ke daftar teman
+            if(!cu.friends) cu.friends=[];
+            if(!cu.friends.includes(senderId)) cu.friends.push(senderId);
+            
+            if(!s.friends) s.friends=[];
+            if(!s.friends.includes(cu.userId)) s.friends.push(cu.userId);
+            
+            // Hapus dari sentRequests pengirim
+            if(s.sentRequests) s.sentRequests = s.sentRequests.filter(id=>id!==cu.userId);
+            
+            return d;
+        });
+        showToast('✅ Permintaan teman diterima!','success');
+        loadProfile();
+    } catch(e){
+        showToast('❌ Gagal menerima permintaan','error');
+    }
+}
+
+// ===== TOLAK PERMINTAAN TEMAN =====
+async function rejectFriendRequest(senderId){
+    const u = getUserSession();
+    if(!u) return;
+    try{
+        await safeUpdateData(async d=>{
+            const cu = d.users.find(x=>x.userId===u.userId);
+            if(cu){
+                cu.friendRequests = (cu.friendRequests||[]).filter(id=>id!==senderId);
+            }
+            return d;
+        });
+        showToast('❌ Permintaan ditolak','info');
+        loadProfile();
+    } catch(e){
+        showToast('❌ Gagal menolak permintaan','error');
+    }
+}
+
+// ===== LOAD PROFIL =====
+async function loadProfile(){
+    const userId = getUserIdFromUrl();
+    const container = document.getElementById('profileContent');
+    const u = getUserSession();
+    
+    if(!userId){
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>ID pemain tidak ditemukan</p>
+                <button class="btn-action" onclick="goBack()" style="margin-top:0.8rem;">Kembali</button>
+            </div>
+        `;
+        return;
+    }
+
+    try{
+        const d = await getData();
+        const target = d.users.find(x=>x.userId===userId);
+        
+        if(!target){
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-user-slash"></i>
+                    <p>Pemain tidak ditemukan</p>
+                    <button class="btn-action" onclick="goBack()" style="margin-top:0.8rem;">Kembali</button>
+                </div>
+            `;
+            return;
+        }
+
+        const rank = getRank(target.elo||100);
+        const isOwnProfile = u && u.userId === target.userId;
+        
+        // Status pertemanan yang benar
+        const isFriend = u && (target.friends||[]).includes(u.userId);
+        const isSentRequest = u && (target.friendRequests||[]).includes(u.userId); // User mengirim permintaan ke target
+        const isReceivedRequest = u && (target.sentRequests||[]).includes(u.userId); // User menerima permintaan dari target
+        
+        // Statistik
+        const gp = target.gamesPlayed||0;
+        const gw = target.gamesWon||0;
+        const wr = gp>0 ? Math.round((gw/gp)*100) : 0;
+        const gws = target.gamesWithStats||0;
+        const ta = target.totalAccuracy||0;
+        const ts = target.totalSpeed||0;
+        const aa = gws>0 ? Math.round(ta/gws) : 0;
+        const as = gws>0 ? (ts/gws) : 0;
+        const streak = target.currentStreak||0;
+
+        // History terakhir
+        const history = target.gameHistory||[];
+        const recent = history.slice(-5).reverse();
+
+        let friendButton = '';
+        if(!isOwnProfile){
+            if(isFriend){
+                // Sudah teman
+                friendButton = `
+                    <div class="friend-actions">
+                        <button class="btn-action green" onclick="sendChallenge('${target.userId}')"><i class="fas fa-swords"></i> Tantang</button>
+                        <button class="btn-action danger" onclick="removeFriend('${target.userId}')"><i class="fas fa-user-minus"></i> Hapus Teman</button>
+                    </div>
+                `;
+            } else if(isReceivedRequest) {
+                // Ada permintaan masuk dari target (user menerima permintaan dari target)
+                friendButton = `
+                    <div class="friend-actions">
+                        <button class="btn-action green" onclick="acceptFriendRequest('${target.userId}')"><i class="fas fa-check"></i> Terima</button>
+                        <button class="btn-action danger" onclick="rejectFriendRequest('${target.userId}')"><i class="fas fa-times"></i> Tolak</button>
+                    </div>
+                `;
+            } else if(isSentRequest) {
+                // Sudah mengirim permintaan ke target
+                friendButton = `
+                    <div class="friend-actions">
+                        <button class="btn-action" disabled style="background:#5a7394;border-color:#5a7394;"><i class="fas fa-clock"></i> Menunggu</button>
+                        ${target.status==='online' ? `<button class="btn-action green" onclick="sendChallenge('${target.userId}')"><i class="fas fa-swords"></i> Tantang</button>` : ''}
+                    </div>
+                `;
+            } else {
+                // Belum ada hubungan
+                friendButton = `
+                    <div class="friend-actions">
+                        <button class="btn-action" onclick="addFriend('${target.userId}')"><i class="fas fa-user-plus"></i> Tambah Teman</button>
+                        ${target.status==='online' ? `<button class="btn-action green" onclick="sendChallenge('${target.userId}')"><i class="fas fa-swords"></i> Tantang</button>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        let historyHtml = '';
+        if(recent.length===0){
+            historyHtml = '<div class="empty-state"><p>Belum ada riwayat</p></div>';
+        } else {
+            historyHtml = recent.map(game=>{
+                const isWin = game.result==='win';
+                const isDraw = game.result==='draw';
+                const resClass = isWin?'win':isDraw?'draw':'lose';
+                const resText = isWin?'🎉 Menang':isDraw?'🤝 Seri':'💀 Kalah';
+                const ec = game.eloChange||0;
+                const ecClass = ec>0?'positive':ec<0?'negative':'';
+                const ecText = ec>0?`+${ec}`:`${ec}`;
+                return `
+                    <div class="history-game-item">
+                        <span class="result ${resClass}">${resText}</span>
+                        <span class="opponent">vs ${game.opponent||'Unknown'}</span>
+                        <span class="elo-change ${ecClass}">${ecText}</span>
+                        <span class="date">${game.date||new Date(game.timestamp).toLocaleDateString()}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        container.innerHTML = `
+            <div class="profile-header">
+                <div class="profile-avatar">${target.username.charAt(0).toUpperCase()}</div>
+                <div class="profile-name">${target.username} ${isOwnProfile ? '⭐' : ''}</div>
+                <div class="profile-id" onclick="copyId('${target.userId}')">
+                    <i class="fas fa-copy"></i> ID: ${target.userId}
+                </div>
+                <div>
+                    <span class="profile-rank ${rank.class}">${rank.label}</span>
+                    <div class="profile-status ${target.status==='online'?'online':'offline'}">
+                        ${target.status==='online' ? '🟢 Online' : '⚪ Offline'}
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Total Main</div>
+                    <div class="value">${gp}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Menang</div>
+                    <div class="value green">${gw}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">ELO</div>
+                    <div class="value gold">${target.elo||100}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Streak</div>
+                    <div class="value purple">${streak}</div>
+                </div>
+            </div>
+
+            <div class="stats-advanced">
+                <div class="stat-advanced">
+                    <div class="label">Akurasi</div>
+                    <div class="value gold">${aa}%</div>
+                    <div class="sub">Rata-rata</div>
+                </div>
+                <div class="stat-advanced">
+                    <div class="label">Kecepatan</div>
+                    <div class="value blue">${as>0 ? as.toFixed(1)+'s' : '--'}</div>
+                    <div class="sub">Per gerakan</div>
+                </div>
+                <div class="stat-advanced">
+                    <div class="label">Win Rate</div>
+                    <div class="value green">${wr}%</div>
+                    <div class="sub">${gp} permainan</div>
+                    <div class="progress-bar"><div class="fill" style="width:${wr}%"></div></div>
+                </div>
+                <div class="stat-advanced">
+                    <div class="label">Peringkat</div>
+                    <div class="value gold">#${d.users.filter(x=>(x.elo||100)>=1000).sort((a,b)=>(b.elo||100)-(a.elo||100)).findIndex(x=>x.userId===target.userId)+1 || '-'}</div>
+                    <div class="sub">Dari ${d.users.filter(x=>(x.elo||100)>=1000).length} pemain</div>
+                </div>
+            </div>
+
+            ${!isOwnProfile ? friendButton : ''}
+
+            <div class="recent-games">
+                <h3><i class="fas fa-history"></i> Riwayat Terakhir</h3>
+                ${historyHtml}
+            </div>
+        `;
+
+    } catch(e){
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Gagal memuat profil</p>
+                <button class="btn-action" onclick="loadProfile()" style="margin-top:0.8rem;"><i class="fas fa-sync-alt"></i> Coba Lagi</button>
+            </div>
+        `;
+        console.error(e);
+    }
+}
+
+// ===== COPY ID =====
+async function copyId(id){
+    try{
+        await navigator.clipboard.writeText(id);
+        showToast('✅ ID disalin!','success');
+    } catch{
+        const i=document.createElement('input');
+        i.value=id;
+        document.body.appendChild(i);
+        i.select();
+        document.execCommand('copy');
+        document.body.removeChild(i);
+        showToast('✅ ID disalin!','success');
+    }
+}
+
+// ===== INIT =====
+loadProfile();
+</script>
+</body>
+</html>
